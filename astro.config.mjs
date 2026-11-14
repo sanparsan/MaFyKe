@@ -26,11 +26,16 @@ export default defineConfig({
 				SocialIcons: './src/components/HeaderLinks.astro',
 			},
 			social: [
-				{
+					{
 					label: 'GitHub',
 					icon: 'github',
 					href: 'https://github.com/sanparsan/MaFyKe'
-				}
+					},
+					{
+					label: 'LinkedIn',
+					icon: 'linkedin',
+					href: 'https://www.linkedin.com/in/p%C3%A4r-sandstr%C3%B6m-0371a5150/'
+					}
 			],
 			customCss: ['katex/dist/katex.css', './src/styles/custom.css'],
 			sidebar: [
@@ -45,10 +50,6 @@ export default defineConfig({
 				{
 					label: 'Kemi',
 					items: [{ autogenerate: { directory: 'kemi' } }]
-				},
-				{
-					label: 'EdTech',
-					items: [{ autogenerate: { directory: 'edtech' } }]
 				},
 			],
 		}),
