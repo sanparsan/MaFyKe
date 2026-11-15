@@ -39,6 +39,7 @@ export default defineConfig({
 			],
 			customCss: ['katex/dist/katex.css', './src/styles/custom.css'],
 			sidebar: [
+				
 				{
 					label: 'Matematik',
 					items: [{ autogenerate: { directory: 'matematik' } }]
