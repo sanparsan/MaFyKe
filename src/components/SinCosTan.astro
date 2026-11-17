@@ -1,0 +1,946 @@
+<style>
+  :root {
+    --bg: #17181c;
+    --card: #1f2026;
+    --panel: #25272e;
+    --border: #32353f;
+    --text: #eceef2;
+    --muted: #9ca3af;
+    --primary: #38bdf8;
+    --sin-color: #c74440;
+    --cos-color: #388c46;
+    --tan-color: #c084fc;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  .enhetscirkel-sim {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1020px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+
+  button {
+    margin: 0 !important;
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.2;
+  }
+
+  button:hover { color: var(--text); }
+
+  button.active {
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  button.active[data-func="sin"] { color: var(--sin-color); font-weight: 700; }
+  button.active[data-func="cos"] { color: var(--cos-color); font-weight: 700; }
+  button.active[data-func="tan"] { color: var(--tan-color); font-weight: 700; }
+
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .toggles label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    margin: 0 !important;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--primary);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .reset-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 12px;
+    font-size: 0.82rem;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .stage-wrap {
+    padding: 18px 20px 10px;
+  }
+
+  .canvas-box {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  canvas:active { cursor: grabbing; }
+
+  .readout-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    padding: 10px 20px 20px;
+  }
+
+  .card-stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    overflow: visible;
+  }
+
+  .card-stat .label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .card-stat .math-val {
+    font-size: 1.18rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    white-space: nowrap;
+  }
+
+  .katex-display { margin: 0 !important; }
+  .katex { overflow: visible !important; }
+
+  .controls-bottom {
+    padding: 14px 20px 20px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .presets span {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  .preset-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    font-size: 0.82rem;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+</style>
+
+<div class="enhetscirkel-sim"></div>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="btn-group" id="funcGroup">
+      <button class="active" data-func="sin">sin(&theta;)</button>
+      <button data-func="cos">cos(&theta;)</button>
+      <button data-func="tan">tan(&theta;)</button>
+    </div>
+
+    <div class="btn-group" id="unitGroup">
+      <button class="active" data-unit="deg">Grader (&deg;)</button>
+      <button data-unit="rad">Radianer (rad)</button>
+    </div>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="chkSnap" checked> Stoppa vid standardvinklar</label>
+      <label><input type="checkbox" id="chkProj" checked> Projektioner &amp; hj&auml;lplinjer</label>
+      <button class="reset-btn" id="resetBtn">Nollst&auml;ll (0&deg;)</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="canvas-box">
+      <canvas id="stageCanvas" width="960" height="410"></canvas>
+    </div>
+  </div>
+
+  <div class="readout-panel">
+    <div class="card-stat">
+      <div class="label">Vinkel (&theta;)</div>
+      <div class="math-val" id="angleLatex"></div>
+    </div>
+    <div class="card-stat">
+      <div class="label">Exakt funktionsv&auml;rde</div>
+      <div class="math-val" id="exactLatex"></div>
+    </div>
+    <div class="card-stat">
+      <div class="label">Koordinater (x, y)</div>
+      <div class="math-val" id="coordLatex"></div>
+    </div>
+  </div>
+
+  </div>
+
+<script>
+// @ts-nocheck
+  import katex from 'katex';
+(function() {
+  var state = {
+    angleDeg: 30,
+    func: 'sin',
+    unit: 'deg',
+    snapSpecial: true,
+    showProj: true,
+    isDragging: false,
+    lastRawDeg: null
+  };
+
+  var canvas = document.getElementById('stageCanvas');
+  var ctx = canvas.getContext('2d');
+
+  var colors = {
+    sin: '#c74440',
+    cos: '#388c46',
+    tan: '#c084fc',
+    arc: '#38bdf8',
+    grid: '#262932',
+    axis: '#7b849b',
+    circle: '#cbd5e1',
+    text: '#eceef2',
+    muted: '#9ca3af',
+    bg: '#17181c'
+  };
+
+  var specialAngles = [
+    { deg: 0,   sinTex: '0',                      cosTex: '1',                      tanTex: '0' },
+    { deg: 30,  sinTex: '\\dfrac{1}{2}',          cosTex: '\\dfrac{\\sqrt{3}}{2}',  tanTex: '\\dfrac{1}{\\sqrt{3}}' },
+    { deg: 45,  sinTex: '\\dfrac{\\sqrt{2}}{2}',  cosTex: '\\dfrac{\\sqrt{2}}{2}',  tanTex: '1' },
+    { deg: 60,  sinTex: '\\dfrac{\\sqrt{3}}{2}',  cosTex: '\\dfrac{1}{2}',          tanTex: '\\sqrt{3}' },
+    { deg: 90,  sinTex: '1',                      cosTex: '0',                      tanTex: '\\text{odefinierad}' },
+    { deg: 120, sinTex: '\\dfrac{\\sqrt{3}}{2}',  cosTex: '-\\dfrac{1}{2}',         tanTex: '-\\sqrt{3}' },
+    { deg: 135, sinTex: '\\dfrac{\\sqrt{2}}{2}',  cosTex: '-\\dfrac{\\sqrt{2}}{2}', tanTex: '-1' },
+    { deg: 150, sinTex: '\\dfrac{1}{2}',          cosTex: '-\\dfrac{\\sqrt{3}}{2}', tanTex: '-\\dfrac{1}{\\sqrt{3}}' },
+    { deg: 180, sinTex: '0',                      cosTex: '-1',                     tanTex: '0' },
+    { deg: 210, sinTex: '-\\dfrac{1}{2}',         cosTex: '-\\dfrac{\\sqrt{3}}{2}', tanTex: '\\dfrac{1}{\\sqrt{3}}' },
+    { deg: 225, sinTex: '-\\dfrac{\\sqrt{2}}{2}', cosTex: '-\\dfrac{\\sqrt{2}}{2}', tanTex: '1' },
+    { deg: 240, sinTex: '-\\dfrac{\\sqrt{3}}{2}', cosTex: '-\\dfrac{1}{2}',         tanTex: '\\sqrt{3}' },
+    { deg: 270, sinTex: '-1',                     cosTex: '0',                      tanTex: '\\text{odefinierad}' },
+    { deg: 300, sinTex: '-\\dfrac{\\sqrt{3}}{2}', cosTex: '\\dfrac{1}{2}',          tanTex: '-\\sqrt{3}' },
+    { deg: 315, sinTex: '-\\dfrac{\\sqrt{2}}{2}', cosTex: '\\dfrac{\\sqrt{2}}{2}',  tanTex: '-1' },
+    { deg: 330, sinTex: '-\\dfrac{1}{2}',         cosTex: '\\dfrac{\\sqrt{3}}{2}',  tanTex: '-\\dfrac{1}{\\sqrt{3}}' }
+  ];
+
+  var firstTurnPresets = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360];
+
+  function gcd(a, b) {
+    return b === 0 ? a : gcd(b, a % b);
+  }
+
+  function getRadianParts(deg) {
+    if (deg === 0) return { sign: '', num: 0, den: 1 };
+    var sign = deg < 0 ? '-' : '';
+    var absDeg = Math.abs(deg);
+    var d = gcd(absDeg, 180);
+    return {
+      sign: sign,
+      num: absDeg / d,
+      den: 180 / d
+    };
+  }
+
+  function formatRadianPlain(deg) {
+    if (deg === 0) return '0';
+    var p = getRadianParts(deg);
+    if (p.den === 1) return p.sign + (p.num === 1 ? '\u03C0' : p.num + '\u03C0');
+    return p.sign + (p.num === 1 ? '' : p.num) + '\u03C0/' + p.den;
+  }
+
+  function formatRadianTex(deg) {
+    if (deg === 0) return '0';
+    var p = getRadianParts(deg);
+    if (p.den === 1) return p.sign + (p.num === 1 ? '\\pi' : p.num + '\\pi');
+    return p.sign + '\\dfrac{' + (p.num === 1 ? '' : p.num) + '\\pi}{' + p.den + '}';
+  }
+
+  function buildPresets() {}
+
+  function setAngle(deg) {
+    state.angleDeg = Math.round(deg);
+    renderAll();
+  }
+
+  function getNormalizedDeg(deg) {
+    var n = deg % 360;
+    if (n < 0) n += 360;
+    return n;
+  }
+
+  function findSpecial(deg) {
+    var norm = getNormalizedDeg(deg);
+    for (var i = 0; i < specialAngles.length; i++) {
+      if (specialAngles[i].deg === norm) return specialAngles[i];
+    }
+    return null;
+  }
+
+  function renderMath() {
+    var rad = state.angleDeg * Math.PI / 180;
+    var spec = findSpecial(state.angleDeg);
+    var radTex = formatRadianTex(state.angleDeg);
+
+    var angleTex = state.unit === 'deg'
+      ? '\\theta = ' + state.angleDeg + '^\\circ = ' + radTex
+      : '\\theta = ' + radTex + ' = ' + state.angleDeg + '^\\circ';
+
+    var f = state.func;
+    var argTex = state.unit === 'deg'
+      ? '\\left(' + state.angleDeg + '^\\circ\\right)'
+      : '\\left(' + radTex + '\\right)';
+
+    var valTex = '';
+    if (f === 'sin') {
+      var sv = Math.sin(rad);
+      var sApprox = Math.abs(sv) < 1e-10 ? '0' : sv.toFixed(3).replace('.', ',');
+      valTex = spec ? (spec.sinTex + ' \\approx ' + sApprox) : sApprox;
+    } else if (f === 'cos') {
+      var cv = Math.cos(rad);
+      var cApprox = Math.abs(cv) < 1e-10 ? '0' : cv.toFixed(3).replace('.', ',');
+      valTex = spec ? (spec.cosTex + ' \\approx ' + cApprox) : cApprox;
+    } else {
+      if (Math.abs(Math.cos(rad)) < 1e-10) {
+        valTex = '\\text{odefinierad}';
+      } else {
+        var tv = Math.tan(rad);
+        var tApprox = Math.abs(tv) < 1e-10 ? '0' : tv.toFixed(3).replace('.', ',');
+        valTex = spec ? (spec.tanTex + ' \\approx ' + tApprox) : tApprox;
+      }
+    }
+    var exactTex = '\\' + f + argTex + ' = ' + valTex;
+
+    var xApprox = (Math.abs(Math.cos(rad)) < 1e-10 ? 0 : Math.cos(rad)).toFixed(2).replace('.', ',');
+    var yApprox = (Math.abs(Math.sin(rad)) < 1e-10 ? 0 : Math.sin(rad)).toFixed(2).replace('.', ',');
+    var coordTex = spec
+      ? '\\left(' + spec.cosTex + ',\\; ' + spec.sinTex + '\\right)'
+      : '\\left(' + xApprox + ';\\; ' + yApprox + '\\right)';
+
+    if (typeof katex !== 'undefined') {
+      try {
+        katex.render(angleTex, document.getElementById('angleLatex'), { throwOnError: false });
+        katex.render(exactTex, document.getElementById('exactLatex'), { throwOnError: false });
+        katex.render(coordTex, document.getElementById('coordLatex'), { throwOnError: false });
+        return;
+      } catch (e) {}
+    }
+
+    // Fallback om KaTeX inte laddats
+    var plainAngle = state.unit === 'deg'
+      ? '\u03B8 = ' + state.angleDeg + '\u00B0 = ' + formatRadianPlain(state.angleDeg)
+      : '\u03B8 = ' + formatRadianPlain(state.angleDeg) + ' = ' + state.angleDeg + '\u00B0';
+    document.getElementById('angleLatex').textContent = plainAngle;
+    document.getElementById('exactLatex').textContent = f + '(' + (state.unit === 'deg' ? state.angleDeg + '\u00B0' : formatRadianPlain(state.angleDeg)) + ') \u2248 ' + (f === 'sin' ? Math.sin(rad).toFixed(3) : f === 'cos' ? Math.cos(rad).toFixed(3) : Math.tan(rad).toFixed(3));
+    document.getElementById('coordLatex').textContent = '(' + xApprox + '; ' + yApprox + ')';
+  }
+
+  function drawArrowhead(x, y, angle, size, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-size, -size * 0.55);
+    ctx.lineTo(-size * 0.72, 0);
+    ctx.lineTo(-size, size * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawArcAngleLabel(cx, cy, radius, midAngleRad, deg) {
+    var lx = cx + radius * Math.cos(midAngleRad);
+    var ly = cy - radius * Math.sin(midAngleRad);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (state.unit === 'deg') {
+      var label = deg + '\u00B0';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = colors.bg;
+      ctx.strokeText(label, lx, ly);
+      ctx.fillStyle = colors.arc;
+      ctx.fillText(label, lx, ly);
+    } else {
+      var p = getRadianParts(deg);
+      if (p.den === 1) {
+        var wholeLabel = deg === 0 ? '0' : (p.sign + (p.num === 1 ? '\u03C0' : p.num + '\u03C0'));
+        ctx.font = '600 13px system-ui, sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = colors.bg;
+        ctx.strokeText(wholeLabel, lx, ly);
+        ctx.fillStyle = colors.arc;
+        ctx.fillText(wholeLabel, lx, ly);
+      } else {
+        var numStr = (p.num === 1 ? '' : p.num) + '\u03C0';
+        var denStr = String(p.den);
+        ctx.font = '600 11.5px system-ui, sans-serif';
+        var barW = Math.max(ctx.measureText(numStr).width, ctx.measureText(denStr).width) + 4;
+        var signW = p.sign ? ctx.measureText('-').width + 2 : 0;
+        var centerX = lx + signW * 0.5;
+
+        // Bakgrundskontur bakom bråket för läsbarhet
+        ctx.fillStyle = 'rgba(23, 24, 28, 0.82)';
+        ctx.fillRect(lx - (barW + signW) * 0.5 - 2, ly - 14, barW + signW + 4, 28);
+
+        ctx.fillStyle = colors.arc;
+        if (p.sign) {
+          ctx.fillText('-', centerX - barW * 0.5 - 4, ly);
+        }
+        ctx.fillText(numStr, centerX, ly - 7);
+        ctx.fillText(denStr, centerX, ly + 8);
+
+        ctx.strokeStyle = colors.arc;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(centerX - barW * 0.5, ly);
+        ctx.lineTo(centerX + barW * 0.5, ly);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawStage() {
+    var w = canvas.width;
+    var h = canvas.height;
+    var cy = h / 2;
+    var R = 138;
+    var cx = 205;
+
+    var gLeft = 425;
+    var gRight = w - 34;
+    var gWidth = gRight - gLeft;
+    var minDeg = -720;
+    var maxDeg = 720;
+    var spanDeg = maxDeg - minDeg;
+    var yScale = state.func === 'tan' ? 54 : R;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Rutnät i enhetscirkeln
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    var stepsGrid = [-1, -0.5, 0.5, 1];
+    for (var i = 0; i < stepsGrid.length; i++) {
+      var s = stepsGrid[i];
+      ctx.beginPath(); ctx.moveTo(cx + s * R, 24); ctx.lineTo(cx + s * R, h - 24); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(26, cy + s * R); ctx.lineTo(384, cy + s * R); ctx.stroke();
+    }
+
+    // Rutnät i grafen
+    for (var d = minDeg; d <= maxDeg; d += 180) {
+      var gx = gLeft + ((d - minDeg) / spanDeg) * gWidth;
+      ctx.beginPath(); ctx.moveTo(gx, 24); ctx.lineTo(gx, h - 24); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(gLeft, cy - yScale); ctx.lineTo(gRight, cy - yScale); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gLeft, cy + yScale); ctx.lineTo(gRight, cy + yScale); ctx.stroke();
+
+    // Axlar i enhetscirkeln
+    ctx.strokeStyle = colors.axis;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(26, cy); ctx.lineTo(386, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, 22); ctx.lineTo(cx, h - 22); ctx.stroke();
+    drawArrowhead(386, cy, 0, 8, colors.axis);
+    drawArrowhead(cx, 22, -Math.PI / 2, 8, colors.axis);
+
+    ctx.fillStyle = colors.text;
+    ctx.font = 'italic 600 14px Georgia, serif';
+    ctx.fillText('x', 391, cy + 4);
+    ctx.fillText('y', cx + 8, 22);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText('1', cx + R + 5, cy + 14);
+    ctx.fillText('-1', cx - R - 18, cy + 14);
+    ctx.fillText('1', cx + 6, cy - R - 5);
+    ctx.fillText('-1', cx + 6, cy + R + 14);
+
+    // Enhetscirkeln
+    ctx.strokeStyle = colors.circle;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Standardvinkel-punkter på cirkeln
+    for (var k = 0; k < specialAngles.length; k++) {
+      var sr = specialAngles[k].deg * Math.PI / 180;
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(cx + R * Math.cos(sr), cy - R * Math.sin(sr), 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Axlar i grafen
+    var zeroX = gLeft + gWidth / 2;
+    ctx.strokeStyle = colors.axis;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(gLeft, cy); ctx.lineTo(gRight + 10, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(zeroX, 22); ctx.lineTo(zeroX, h - 22); ctx.stroke();
+    drawArrowhead(gRight + 10, cy, 0, 8, colors.axis);
+    drawArrowhead(zeroX, 22, -Math.PI / 2, 8, colors.axis);
+
+    // Axelrubriker i grafen
+    ctx.fillStyle = colors.text;
+    ctx.font = 'italic 600 14px Georgia, serif';
+    ctx.fillText('\u03B8', gRight + 15, cy + 4);
+
+    if (state.func === 'sin') {
+      ctx.fillText('y', zeroX + 8, 22);
+    } else if (state.func === 'cos') {
+      ctx.fillText('x', zeroX + 8, 22);
+    } else {
+      // y/x med horisontellt bråkstreck
+      var ty = 20;
+      var tx = zeroX + 12;
+      ctx.font = 'italic 600 12px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('y', tx, ty - 4);
+      ctx.fillText('x', tx, ty + 11);
+      ctx.strokeStyle = colors.text;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(tx - 6, ty);
+      ctx.lineTo(tx + 6, ty);
+      ctx.stroke();
+      ctx.textAlign = 'left';
+    }
+
+    // Skalstreck längs grafens x-axel
+    ctx.fillStyle = colors.muted;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    var tickDegs = [-720, -540, -360, -180, 180, 360, 540, 720];
+    var tickRads = ['-4\u03C0', '-3\u03C0', '-2\u03C0', '-\u03C0', '\u03C0', '2\u03C0', '3\u03C0', '4\u03C0'];
+    for (var t = 0; t < tickDegs.length; t++) {
+      var td = tickDegs[t];
+      var txPos = gLeft + ((td - minDeg) / spanDeg) * gWidth;
+      var lbl = state.unit === 'deg' ? (td + '\u00B0') : tickRads[t];
+      ctx.fillText(lbl, txPos, cy + 16);
+    }
+    ctx.textAlign = 'right';
+    ctx.fillText('1', zeroX - 6, cy - yScale + 4);
+    ctx.fillText('-1', zeroX - 6, cy + yScale + 4);
+    ctx.textAlign = 'left';
+
+    // Funktionskurva (-720 till 720)
+    var activeColor = colors[state.func];
+    ctx.strokeStyle = activeColor;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    var penDown = false;
+    for (var deg = minDeg; deg <= maxDeg; deg += 1) {
+      var r = deg * Math.PI / 180;
+      var x = gLeft + ((deg - minDeg) / spanDeg) * gWidth;
+      var val = state.func === 'sin' ? Math.sin(r) : state.func === 'cos' ? Math.cos(r) : Math.tan(r);
+      if (state.func === 'tan' && Math.abs(Math.cos(r)) < 0.035) {
+        penDown = false;
+        continue;
+      }
+      var y = cy - val * yScale;
+      if (y < 22 || y > h - 22) {
+        penDown = false;
+        continue;
+      }
+      if (!penDown) {
+        ctx.moveTo(x, y);
+        penDown = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+
+    // Aktuell vinkel i cirkeln
+    var rad = state.angleDeg * Math.PI / 180;
+    var px = cx + R * Math.cos(rad);
+    var py = cy - R * Math.sin(rad);
+
+    // Vinkelspiral + riktningspil + etikett på bågen
+    var endSpiralR = 26;
+    if (state.angleDeg !== 0) {
+      ctx.strokeStyle = colors.arc;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      var totalSteps = Math.min(900, Math.max(24, Math.abs(state.angleDeg) * 2));
+      var lastSx = cx, lastSy = cy, prevSx = cx, prevSy = cy;
+      for (var step = 0; step <= totalSteps; step++) {
+        var frac = step / totalSteps;
+        var a = frac * rad;
+        var srNow = 24 + Math.min(44, Math.abs(a) * 3.5);
+        var sx = cx + srNow * Math.cos(a);
+        var sy = cy - srNow * Math.sin(a);
+        if (step === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+        if (step === totalSteps - 1) { prevSx = sx; prevSy = sy; }
+        if (step === totalSteps) { lastSx = sx; lastSy = sy; endSpiralR = srNow; }
+      }
+      ctx.stroke();
+
+      var arrowDir = Math.atan2(lastSy - prevSy, lastSx - prevSx);
+      drawArrowhead(lastSx, lastSy, arrowDir, 8, colors.arc);
+    }
+
+    // Standardvinkel-etikett direkt på vinkelbågen
+    var specNow = findSpecial(state.angleDeg);
+    if (specNow) {
+      var midRad = rad * 0.5;
+      var labelR = state.angleDeg === 0 ? 44 : Math.min(R - 22, endSpiralR + 22);
+      drawArcAngleLabel(cx, cy, labelR, midRad, state.angleDeg);
+    }
+
+    // Projektioner & vågräta kopplingslinjer till grafen
+    var inGraphRange = state.angleDeg >= minDeg && state.angleDeg <= maxDeg;
+    var curGx = gLeft + ((state.angleDeg - minDeg) / spanDeg) * gWidth;
+
+    if (state.showProj) {
+      // cos-projektion på x-axeln
+      ctx.strokeStyle = colors.cos;
+      ctx.lineWidth = state.func === 'cos' ? 3.5 : 1.6;
+      ctx.setLineDash(state.func === 'cos' ? [] : [4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.stroke();
+
+      // sin-projektion
+      ctx.strokeStyle = colors.sin;
+      ctx.lineWidth = state.func === 'sin' ? 3.5 : 1.6;
+      ctx.setLineDash(state.func === 'sin' ? [] : [4, 4]);
+      ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (state.func === 'sin' && inGraphRange) {
+        ctx.strokeStyle = colors.sin;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(curGx, py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (state.func === 'cos' && inGraphRange) {
+        var cosYOnGraph = cy - Math.cos(rad) * yScale;
+        ctx.strokeStyle = colors.cos;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(px, cy);
+        ctx.lineTo(cx, cosYOnGraph);
+        ctx.lineTo(curGx, cosYOnGraph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = colors.cos;
+        ctx.beginPath();
+        ctx.arc(cx, cosYOnGraph, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.func === 'tan' && Math.abs(Math.cos(rad)) > 0.04) {
+        var tanY = cy - Math.tan(rad) * yScale;
+        var clampedTanY = Math.max(22, Math.min(h - 22, tanY));
+        ctx.strokeStyle = colors.tan;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + R, cy);
+        ctx.lineTo(cx + R, clampedTanY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#64748b';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R, clampedTanY);
+        ctx.stroke();
+
+        if (inGraphRange && tanY >= 22 && tanY <= h - 22) {
+          ctx.strokeStyle = colors.tan;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(cx + R, tanY);
+          ctx.lineTo(curGx, tanY);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Radievisare
+    ctx.strokeStyle = colors.text;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    // Dragbar punkt i cirkeln
+    ctx.fillStyle = activeColor;
+    ctx.strokeStyle = colors.bg;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(px, py, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Punkt på grafen
+    if (inGraphRange) {
+      var curVal = state.func === 'sin' ? Math.sin(rad) : state.func === 'cos' ? Math.cos(rad) : Math.tan(rad);
+      if (!(state.func === 'tan' && Math.abs(Math.cos(rad)) < 0.035)) {
+        var curGy = cy - curVal * yScale;
+        if (curGy >= 22 && curGy <= h - 22) {
+          ctx.strokeStyle = activeColor;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(curGx, cy);
+          ctx.lineTo(curGx, curGy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = activeColor;
+          ctx.strokeStyle = colors.bg;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(curGx, curGy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    } else {
+      ctx.fillStyle = colors.muted;
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText('Vinkeln (' + state.angleDeg + '\u00B0) ligger utanf\u00F6r grafens omr\u00E5de (\u00B1720\u00B0)', gLeft + 10, 36);
+    }
+  }
+
+ function updateUnitUI() {
+  document.getElementById('resetBtn').textContent = state.unit === 'deg' ? 'Nollst\u00E4ll (0\u00B0)' : 'Nollst\u00E4ll (0 rad)';
+}
+
+
+  function renderAll() {
+    drawStage();
+    renderMath();
+  }
+
+  function getPointerRawDeg(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var scaleY = canvas.height / rect.height;
+    var clientX = (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+    var clientY = (e.touches && e.touches.length) ? e.touches[0].clientY : e.clientY;
+    var x = (clientX - rect.left) * scaleX - 205;
+    var y = (clientY - rect.top) * scaleY - (canvas.height / 2);
+    return Math.atan2(-y, x) * 180 / Math.PI;
+  }
+
+  function applySnapIfNeeded(deg) {
+    var rounded = Math.round(deg);
+    if (!state.snapSpecial) return rounded;
+    var norm = getNormalizedDeg(rounded);
+    for (var i = 0; i < specialAngles.length; i++) {
+      var sDeg = specialAngles[i].deg;
+      if (Math.abs(norm - sDeg) <= 3) {
+        return rounded + (sDeg - norm);
+      }
+      if (sDeg === 0 && norm >= 357) {
+        return rounded + (360 - norm);
+      }
+    }
+    return rounded;
+  }
+
+  canvas.addEventListener('pointerdown', function(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var clickX = (e.clientX - rect.left) * scaleX;
+
+    if (clickX >= 415) {
+      var gLeft = 425, gWidth = (canvas.width - 34) - gLeft;
+      var ratio = Math.max(0, Math.min(1, (clickX - gLeft) / gWidth));
+      var deg = applySnapIfNeeded(-720 + ratio * 1440);
+      setAngle(deg);
+      return;
+    }
+
+    state.isDragging = true;
+    canvas.setPointerCapture(e.pointerId);
+    var rawDeg = getPointerRawDeg(e);
+    state.lastRawDeg = rawDeg;
+
+    var turns = Math.round(state.angleDeg / 360);
+    var target = turns * 360 + rawDeg;
+    if (target - state.angleDeg > 180) target -= 360;
+    if (target - state.angleDeg < -180) target += 360;
+    state.angleDeg = target;
+
+    var snapped = applySnapIfNeeded(state.angleDeg);
+    var saved = state.angleDeg;
+    state.angleDeg = snapped;
+    renderAll();
+    state.angleDeg = saved;
+  });
+
+  canvas.addEventListener('pointermove', function(e) {
+    if (!state.isDragging) return;
+    var rawDeg = getPointerRawDeg(e);
+    if (state.lastRawDeg !== null) {
+      var delta = rawDeg - state.lastRawDeg;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      state.angleDeg += delta;
+    }
+    state.lastRawDeg = rawDeg;
+
+    var snapped = applySnapIfNeeded(state.angleDeg);
+    var saved = state.angleDeg;
+    state.angleDeg = snapped;
+    renderAll();
+    state.angleDeg = saved;
+  });
+
+  canvas.addEventListener('pointerup', function() {
+    if (!state.isDragging) return;
+    state.isDragging = false;
+    state.lastRawDeg = null;
+    state.angleDeg = applySnapIfNeeded(state.angleDeg);
+    renderAll();
+  });
+
+  
+  document.getElementById('resetBtn').addEventListener('click', function() {
+    setAngle(0);
+  });
+
+  var funcBtns = document.querySelectorAll('#funcGroup button');
+  for (var i = 0; i < funcBtns.length; i++) {
+    funcBtns[i].addEventListener('click', function() {
+      for (var j = 0; j < funcBtns.length; j++) funcBtns[j].classList.remove('active');
+      this.classList.add('active');
+      state.func = this.getAttribute('data-func');
+      renderAll();
+    });
+  }
+
+  var unitBtns = document.querySelectorAll('#unitGroup button');
+  for (var m = 0; m < unitBtns.length; m++) {
+    unitBtns[m].addEventListener('click', function() {
+      for (var n = 0; n < unitBtns.length; n++) unitBtns[n].classList.remove('active');
+      this.classList.add('active');
+      state.unit = this.getAttribute('data-unit');
+      updateUnitUI();
+      renderAll();
+    });
+  }
+
+  document.getElementById('chkSnap').addEventListener('change', function(e) {
+    state.snapSpecial = e.target.checked;
+  });
+
+  document.getElementById('chkProj').addEventListener('change', function(e) {
+    state.showProj = e.target.checked;
+    renderAll();
+  });
+
+  updateUnitUI();
+  renderAll();
+  window.addEventListener('load', renderMath);
+})();
+</script>
+</div>
