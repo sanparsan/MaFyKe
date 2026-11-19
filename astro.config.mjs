@@ -11,7 +11,7 @@ export default defineConfig({
 	},
 	integrations: [
 				starlight({
-			title: 'MaFyKe',
+			title: 'ParsEd',
 			defaultLocale: 'root',
 			locales: {
 				root: {
