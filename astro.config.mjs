@@ -11,13 +11,13 @@ export default defineConfig({
 	},
 	integrations: [
 		starlight({
-			title: 'ParsEd',
+			title: 'MaFyKe',
 			logo: {
-				src: './src/assets/parsed-logo2.svg',
-				alt: 'ParsEd logotyp',
+				src: './src/assets/mafyke-logo.svg',
+				alt: 'MaFyKe logotyp',
 				replaceTitle: true,
 			},
-			favicon: '/parsed-favicon2.svg', // eller './src/assets/favicon.svg'
+			favicon: '/mfk-favicon.svg', // eller './src/assets/favicon.svg'
 			defaultLocale: 'root',
 			locales: {
 				root: {

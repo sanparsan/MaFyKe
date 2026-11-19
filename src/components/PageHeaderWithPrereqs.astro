@@ -1,7 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
-import logoUrl from '../assets/parsed-logo2.svg?url';
+import logoUrl from '../assets/mafyke-logo.svg?url';
 
 const { entry, id } = Astro.locals.starlightRoute;
 const arStartsida = id === '' || id === 'index' || entry.id === 'index.mdx' || entry.id === 'index.md';
@@ -32,7 +32,7 @@ const lankadeForkunskaper = forkunskaper.map((sokvag) => {
 
 {arStartsida ? (
 	<h1 id="_top" class="startsida-logga-rubrik">
-		<img src={logoUrl} alt="ParsEd" class="startsida-logga" />
+		<img src={logoUrl} alt="MaFyKe" class="startsida-logga" />
 	</h1>
 ) : (
 	<Default {...Astro.props} />
