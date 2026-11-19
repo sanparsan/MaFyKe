@@ -1,8 +1,11 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
+import logoUrl from '../assets/parsed-logo2.svg?url';
 
-const { entry } = Astro.locals.starlightRoute;
+const { entry, id } = Astro.locals.starlightRoute;
+const arStartsida = id === '' || id === 'index' || entry.id === 'index.mdx' || entry.id === 'index.md';
+
 const forkunskaper = entry.data.forkunskaper || [];
 
 // Hämta alla lektioner för att automatiskt slå upp rätt titel och ämne
@@ -27,7 +30,13 @@ const lankadeForkunskaper = forkunskaper.map((sokvag) => {
 });
 ---
 
-<Default {...Astro.props} />
+{arStartsida ? (
+	<h1 id="_top" class="startsida-logga-rubrik">
+		<img src={logoUrl} alt="ParsEd" class="startsida-logga" />
+	</h1>
+) : (
+	<Default {...Astro.props} />
+)}
 
 {lankadeForkunskaper.length > 0 && (
 	<aside class="forkunskaps-ruta" aria-label="Rekommenderade förkunskaper">
@@ -50,6 +59,15 @@ const lankadeForkunskaper = forkunskaper.map((sokvag) => {
 )}
 
 <style>
+	.startsida-logga-rubrik {
+		margin-top: 1rem;
+		line-height: 1;
+	}
+	.startsida-logga {
+		height: 3.5rem;
+		width: auto;
+		display: block;
+	}
 	.forkunskaps-ruta {
 		margin-top: 1.25rem;
 		margin-bottom: 1.75rem;

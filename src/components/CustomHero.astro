@@ -1,0 +1,46 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro';
+import logoUrl from '../assets/parsed-logo2.svg?url';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const isHomePage = Astro.url.pathname === '/' || Astro.url.pathname === '';
+---
+
+{isHomePage ? (
+	<div class="sl-flex custom-hero">
+		<div class="sl-flex stack hero-content">
+			<h1 id="_top" class="hero-logo-title">
+				<img src={logoUrl} alt={data.title} class="hero-logo-img" />
+			</h1>
+			{data.hero?.tagline && <p class="tagline">{data.hero.tagline}</p>}
+		</div>
+	</div>
+) : (
+	<Default {...Astro.props} />
+)}
+
+<style>
+	.custom-hero {
+		padding-block: clamp(1.5rem, 4vw, 3rem);
+	}
+	.hero-content {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+	.hero-logo-title {
+		margin: 0;
+		line-height: 1;
+	}
+	.hero-logo-img {
+		height: 3.75rem; /* Justera höjden efter smak */
+		width: auto;
+		display: block;
+	}
+	.tagline {
+		font-size: var(--sl-text-lg);
+		color: #3b82f6;
+		margin: 0;
+	}
+</style>

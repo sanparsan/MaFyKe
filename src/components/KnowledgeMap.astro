@@ -20,9 +20,9 @@ function formateraNamn(slug: string) {
 }
 
 const amnen = [
-	{ key: 'matematik', label: 'Matematik', farg: '#3b82f6', ikon: '📐', beskrivning: 'Samband, funktioner, geometri och analys.' },
-	{ key: 'fysik', label: 'Fysik', farg: '#10b981', ikon: '⚛️', beskrivning: 'Krafter, rörelse, vågor, energi och universum.' },
-	{ key: 'kemi', label: 'Kemi', farg: '#f59e0b', ikon: '🧪', beskrivning: 'Materiens byggnad, reaktioner och jämvikter.' },
+	{ key: 'matematik', label: 'Matematik', farg: '#3b82f6', ikon: '♾️' },
+	{ key: 'fysik', label: 'Fysik', farg: '#10b981', ikon: '🧲' },
+	{ key: 'kemi', label: 'Kemi', farg: '#f59e0b', ikon: '🧬', },
 ];
 
 const amnesData = amnen.map((amne) => {
@@ -75,8 +75,6 @@ const amnesData = amnen.map((amne) => {
 				</div>
 				<span class="amne-total">{amne.totaltAntal} {amne.totaltAntal === 1 ? 'lektion' : 'lektioner'}</span>
 			</header>
-
-			<p class="amne-beskrivning">{amne.beskrivning}</p>
 
 			{amne.omraden.length > 0 ? (
 				<ul class="omrade-lista">

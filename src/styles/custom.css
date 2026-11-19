@@ -126,4 +126,6 @@ header.header .social-icons {
 		grid-template-columns: 1fr;
 	}
 }
-
+.site-title span {
+	display: none;
+}
