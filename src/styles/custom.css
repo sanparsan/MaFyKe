@@ -147,12 +147,17 @@ header.header .social-icons {
 	}
 }
 
-/* Mjukare kontrast i ljust läge så rutan inte blir för mörk */
-:root[data-theme='light'] body:has(.sidebar-pane) .main-pane main {
-	background-color: #ffffff;
-	border-color: var(--sl-color-gray-5);
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+/* Behagligt "pappersläge" i ljust tema (utan skarp kritvit bländning) */
+:root[data-theme='light'] body:has(.sidebar-pane) {
+	background-color: #eef1f6; /* Mjuk kallgrå bakgrund runt sidan */
 }
+
+:root[data-theme='light'] body:has(.sidebar-pane) .main-pane main {
+	background-color: #fafbfc; /* Mjukt bruten vit (som oblekt/matt papper) */
+	border: 1px solid #dce1e9;
+	box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
 
 /* Skydd så att långa KaTeX-formler och interaktiva element aldrig spiller över kanten */
 .main-pane main .katex-display {
