@@ -129,3 +129,41 @@ header.header .social-icons {
 .site-title span {
 	display: none;
 }
+/* =========================================================
+   5. "Pappersruta" runt lektionssidor (enbart på sidor med sidomeny)
+   ========================================================= */
+@media (min-width: 50rem) {
+	body:has(.sidebar-pane) .main-pane main {
+		background-color: var(--sl-color-gray-6);
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 12px;
+		padding: 2rem 2.5rem;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+		/* Följer din inställda --sl-content-width (58rem) + padding */
+		max-width: calc(var(--sl-content-width) + 5rem);
+		margin-block: 1.5rem;
+		margin-inline: auto;
+	}
+}
+
+/* Mjukare kontrast i ljust läge så rutan inte blir för mörk */
+:root[data-theme='light'] body:has(.sidebar-pane) .main-pane main {
+	background-color: #ffffff;
+	border-color: var(--sl-color-gray-5);
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Skydd så att långa KaTeX-formler och interaktiva element aldrig spiller över kanten */
+.main-pane main .katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	max-width: 100%;
+	padding: 0.4rem 0;
+}
+
+.main-pane main iframe,
+.main-pane main video,
+.main-pane main canvas {
+	max-width: 100%;
+}
