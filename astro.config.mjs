@@ -60,19 +60,24 @@ export default defineConfig({
 			],
 			customCss: ['katex/dist/katex.css', './src/styles/custom.css'],
 			sidebar: [
-				{
-					label: 'Matematik',
-					items: [{ autogenerate: { directory: 'matematik' } }],
-				},
-				{
-					label: 'Fysik',
-					items: [{ autogenerate: { directory: 'fysik' } }],
-				},
-				{
-					label: 'Kemi',
-					items: [{ autogenerate: { directory: 'kemi' } }],
-				},
-			],
+	{
+		label: 'Matematik',
+		items: [
+			{ label: 'Funktioner', items: [{ autogenerate: { directory: 'matematik/funktioner' } }] },
+			{ label: 'Trigonometri', items: [{ autogenerate: { directory: 'matematik/trigonometri' } }] },
+			{ label: 'Derivator', items: [{ autogenerate: { directory: 'matematik/derivator' } }] },
+			{ label: 'Integraler', items: [{ autogenerate: { directory: 'matematik/integraler' } }] },
+		],
+	},
+	{
+		label: 'Fysik',
+		items: [{ autogenerate: { directory: 'fysik' } }],
+	},
+	{
+		label: 'Kemi',
+		items: [{ autogenerate: { directory: 'kemi' } }],
+	},
+],
 		}),
 	],
 });

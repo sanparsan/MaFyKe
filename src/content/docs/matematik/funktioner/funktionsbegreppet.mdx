@@ -14,49 +14,28 @@ import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
 
 Ett matematiskt samband kan vara en funktion, men alla samband är inte funktioner.\
-Vi har ett krav på när ett samband får kallas funktion:
+Vi har ett krav på när ett samband får kallas funktion.
+### Definition funktion
+En *funktion* $f$ är en regel som till varje tal $x$ i en mängd $D_f$ (*definitionsmängden*) ordnar exakt ett tal $y=f(x)$.\
+Mängden av alla värden $f(x)$ som funktionen antar kallas *värdemängden* $V_f$.
+
+	**Definitionsmängden**, $ D_f$ är de tal $x$ som får sättas in i $f$, dvs de $x$ för vilka $f(x)$ är definierad.\
+	**Värdemängd**, $V_f$ är de funktionsvärden $y=f(x)$ som $f$ antar.
+
 :::note[Krav på funktion]
 En samband mellan $y$ och $x$ är en funktion $y(x)$\
 om det för varje värde på $x$ (input)
 levereras\
 ett och endast ett värde på $y$ (output). 
 :::
-
-{/* Lägga in bilder från assets */}
-{/*![Trigonometri definitioner](../../../../assets/matematik/trigdef.png)*/}
-
-{/* Lägga in bilder från public/bilder (html) och styra storlek */}
-{/*<img src="/bilder/filnamn.filtyp" alt="namntag" style="max-width: 500px; width: 100%; height: auto;" />*/}
-
-
-{/* För lokala korta MP4-klipp (lägg filen i public/videos/): */}
+:::note[Definitionsmängd och värdemängd]
+$D_f$: Tillåtna $x$-värden.\
+$V_f$: $y$-värdena som ges av $D_f$.
+:::
+Tyst animering som visar funktionsbegreppet och definitions- och värdemängd samt vertikala linjetestet:
  <ManimVideo src="/videos/funktionsbegreppet.mp4" />
-
-{/* YouTube embed: */}
-{/* <YouTube id="DITT_YOUTUBE_ID" title="Videogenomgång" /> */}
-
-{/* GeoGebra embed */}
-{/* <GeoGebra id="DITT_GEOGEBRA_ID" height={500} /> */}
-
-{/* PhET embed */}
-{/* <PhET src="https://colorado.edu..." title="PhET-simulering" /> */}
-
-{/* Desmos embed */}
-{/*<Desmos id="ytjdkydlmh" /> */}
-
-{/*:::note[Viktig formel]
-asdf
-:::*/}
 
 {/*:::tip[Tips]
 asdf
 ::: */}
 
-{/*:::caution[asdf]
-asdf
-::: */}
-
-{/*:::danger[Varning]
-asdf
-::: */}
-Sidan är under uppbyggnad...

@@ -1,10 +1,13 @@
 ---
 title: Inversa funktioner
-description: Inversa funktioner förkalras och tillämpas.
-#sidebar:
-  #order: 20
+description: Inversa funktioner förklaras och tillämpas.
+sidebar:
+   order: 70
+   hidden: false
 forkunskaper:
 - /matematik/funktioner/funktionsbegreppet/
+- /matematik/funktioner/andragradsfunktioner/
+- /matematik/funktioner/potensfunktioner/
 ---
 
 import YouTube from '../../../../components/YouTube.astro';
@@ -13,42 +16,75 @@ import Desmos from '../../../../components/Desmos.astro';
 import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
 
+Två funktioner $f(x)$ och $g(x)$ är varandras inverser om $f(g(x)) = g(f(x)) = x$.
 
-{/* Lägga in bilder från assets */}
-{/*![Trigonometri definitioner](../../../../assets/matematik/trigdef.png)*/}
+Detta innebär att funktionernas grafer är varandras spegelbilder i linjen $y = x$.\
+Det innebär också att definitionsmängden för $f(x)$ motsvarar värdemängden för $g(x)$ och tvärtom.\
+Rent praktiskt innebär detta att en invers till en funktion gör det som funktionen gör ogjort!
 
-{/* Lägga in bilder från public/bilder (html) och styra storlek */}
-{/*<img src="/bilder/filnamn.filtyp" alt="namntag" style="max-width: 500px; width: 100%; height: auto;" />*/}
+För att detta ska vara möjligt måste båda funktionerna vara injektiva (ett-till-ett) funktioner.\
+Detta betyder att funktionen inte får ha samma funktionsvärde för två olika variabelvärden.\
+Grafmässigt innebär detta att det inte ska gå att dra någon horisontell linje som skär grafen mer än en gång.\
+Om så är falet kan ibland definitionsmängden inskränkas så att injektivitet uppfylls.
 
+Detta förstås bäst med ett exempel:
 
-{/* För lokala korta MP4-klipp (lägg filen i public/videos/): */}
+Låt $f(x)=x^2$ och $g(x)=\sqrt{x}$.
+
+Vi inser att kvadrering och roten ur på sätt och vis är varandras "motsatser".\
+Det kvadrering gör elimineras av roten ur och tvärtom. \
+Graferna till dessa funktioner visas nedan tillsammans med linjen $y=x$:
+
+![Invers exempel](../../../../assets/matematik/invers.svg)
+
+Vi ser att $f(x)=x^2$ inte är injektiv på hela sin definitionsmängd eftersom vi kan dra horisontella linjer som korsar grafen mer än en gång.\
+$g(x)=\sqrt{x}$ har inte det problemet, den är redan injektiv på hela sin definitionsmängd.
+
+Om vi för $f(x)=x^2$ gör restiktionen $x\geqslant 0$ så uppfyller även denna funktion kravet på injektivitet eftersom den streckade delen av i bilden försvinner.
+
+Med denna restriktion får vi nu:
+
+$f(g(x))=(\sqrt{x})^2=x$ och $g(f(x))=\sqrt{x^2}=x$
+
+Därmed är $f(x)=x^2$ och $g(x)=\sqrt{x}$ varandras inverser och alltså varandras spegelbilder i linjen $y=x$ vilket syns i bilden ovan.
+Varje punkt på den ena kurvan speglas i linjen $y=x$ och bildar en punkt på den andra kurvan.
+Illustrationen visar hur punktern $(2,4)$ och $(2,4)$ speglas.
+
+Inversa funktioner är viktiga!
+
+En exponentialfunktion har en logaritmfunktion som invers och tvärtom.\
+En sinusfunktion (med restriktion på definitionsmängden) har en invers som är en arcsinus-funktion.
+
+Nedan kan du spela en tyst videoanimering som illustrerar inversa funktioner.\
+I detta fall visas funktionerna $e^x$ och $\ln(x)$ som är varandras inverser.\
+I animeringen ser vi hur $e^x$ speglas i $y=x$ och då bildar $\ln(x)$ och att detta innebär att du kan tänka att axlarna "byter plats" och då bildas inversen.\
+Det är samma sak som om du ritar en (injektiv) graf på ett genomskinligt papper och sen vänder på papperet och roterar det 90 grader (så $y$-axeln blir den horisontella):
+
  <ManimVideo src="/videos/invers.mp4" />
 
-{/* YouTube embed: */}
-{/* <YouTube id="DITT_YOUTUBE_ID" title="Videogenomgång" /> */}
+Ofta använder man notationen $f^{-1}(x)$ för inversen till $f(x)$ (se animeringen ovan) så man kan rita dem i samma koordinatsystem.
 
-{/* GeoGebra embed */}
-{/* <GeoGebra id="DITT_GEOGEBRA_ID" height={500} /> */}
+Det man gör när man tar fram en invers är helt enkelt att lösa ut $x$ ur funktionsuttrycket. Exempel nedan:
 
-{/* PhET embed */}
-{/* <PhET src="https://colorado.edu..." title="PhET-simulering" /> */}
+Om vi söker $f^{-1}(x)$ till $f(x)=e^x$ så sätter vi $y= e^x$ och löser ut $x$:
 
-{/* Desmos embed */}
-{/*<Desmos id="ytjdkydlmh" /> */}
+$y= e^x$ . Logaritmering av båda sidor med naturliga logaritmen ger:
 
-{/*:::note[Viktig formel]
-asdf
-:::*/}
+$\ln y=\ln(e^x) \Leftrightarrow \ln y = x$
 
-{/*:::tip[Tips]
-asdf
-::: */}
+Nu har vi $x=\ln y$ dvs $x(y)= \ln y$ vilket motsvarar rotationen av koordinatsystemet i animeringen ovan.
 
-{/*:::caution[asdf]
-asdf
-::: */}
+Vi får nu $f^{-1}(x)$ genom att bara byta $x$ mot $y$ och får:
 
-{/*:::danger[Varning]
-asdf
-::: */}
-Sidan är under uppbyggnad...
+$f^{-1}(x)=\ln x$
+
+Alltså: $\quad f(x)=e^x\Rightarrow f^{-1}(x)=\ln x\quad$ och $\quad f(x)=\ln x\Rightarrow f^{-1}(x)=e^x$.
+
+:::note[Inversa funktioner]
+Om $f(x)$ är inverterbar (injektiv) med inversen $g(x)$:
+
+$f(g(x))=g(f(x))=x \Rightarrow f^{-1}(x)=g(x)$
+
+$D_f=V_{f^{-1}}$ och $V_f=D_{f^{-1}}$
+:::
+
