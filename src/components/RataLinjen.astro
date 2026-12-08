@@ -1,0 +1,275 @@
+---
+interface Props {
+  height?: string;
+}
+const { height = "480px" } = Astro.props;
+---
+
+<div class="jxg-wrapper" id="jxg-wrapper" style={`height: ${height};`}>
+  <div id="jxgbox" class="jxgbox"></div>
+  <div id="formula-overlay"></div>
+
+  <button id="fs-btn" type="button" aria-label="Växla helskärm" title="Helskärm">
+    <!-- Ikon: Expandera -->
+    <svg id="icon-expand" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 3 21 3 21 9"></polyline>
+      <polyline points="9 21 3 21 3 15"></polyline>
+      <line x1="21" y1="3" x2="14" y2="10"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+    <!-- Ikon: Förminska (dold från start) -->
+    <svg id="icon-compress" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="4 14 10 14 10 20"></polyline>
+      <polyline points="20 10 14 10 14 4"></polyline>
+      <line x1="14" y1="10" x2="21" y2="3"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .jxg-wrapper {
+    position: relative;
+    width: 100%;
+    background: var(--sl-color-bg, #17181c);
+    border: 1px solid var(--sl-color-gray-5, #27282e);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  /* Helskärmsläge (fungerar även på iPhone Safari där Fullscreen API är begränsat) */
+  .jxg-wrapper.is-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 99999 !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  .jxgbox {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .jxgbox :global(.JXGtext) {
+    font-family: system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+  #formula-overlay {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    pointer-events: none;
+    background: rgba(23, 24, 28, 0.85);
+    padding: 10px 14px;
+    border-radius: 6px;
+    color: var(--sl-color-white, #eceef2);
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    z-index: 10;
+    overflow: hidden;
+  }
+  #formula-overlay :global(.katex-display) {
+    overflow: visible !important;
+    margin: 0.2em 0 !important;
+  }
+  #formula-overlay :global(.eq-badge) {
+    display: inline-block;
+    background: #e879f9;
+    color: #17181c;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+  #fs-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(23, 24, 28, 0.85);
+    color: var(--sl-color-white, #eceef2);
+    border: 1px solid var(--sl-color-gray-5, #383a42);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  #fs-btn:hover {
+    background: #27282e;
+    border-color: #888b96;
+  }
+  @media (max-width: 600px) {
+    #formula-overlay {
+      top: 8px;
+      left: 8px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+    }
+    #fs-btn {
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+    }
+  }
+</style>
+
+<script>
+  import JXG from "jsxgraph";
+  import katex from "katex";
+
+  const fmt = (n: number) => {
+    const r = Math.round(n * 100) / 100;
+    return Number.isInteger(r) ? r.toString() : r.toString().replace(".", ",");
+  };
+  const sub = (n: number) => (n < 0 ? `(${fmt(n)})` : fmt(n));
+  const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+
+  const wrapper = document.getElementById("jxg-wrapper")!;
+  const overlay = document.getElementById("formula-overlay")!;
+  const fsBtn = document.getElementById("fs-btn")!;
+  const iconExpand = document.getElementById("icon-expand")!;
+  const iconCompress = document.getElementById("icon-compress")!;
+
+  const board = JXG.JSXGraph.initBoard("jxgbox", {
+    boundingbox: Array(-4, 3.5, 4, -3.5),
+    keepaspectratio: true,
+    axis: true,
+    showCopyright: false,
+    showNavigation: false,
+    showInfobox: false,
+    pan: { enabled: false },
+    zoom: { enabled: false },
+    defaultAxes: {
+      x: { strokeColor: "#888b96", ticks: { strokeColor: "#888b96", label: { strokeColor: "#c0c2c9" } } },
+      y: { strokeColor: "#888b96", ticks: { strokeColor: "#888b96", label: { strokeColor: "#c0c2c9" } } },
+    },
+  });
+
+  const basePointStyle = {
+    color: "#4ade80",
+    size: 4,
+    snapToGrid: true,
+    snapSizeX: 0.1,
+    snapSizeY: 0.1,
+    label: { color: "#4ade80", fontSize: 14, offset: Array(8, 8), parse: false },
+  };
+
+  const A = board.create("point", Array(2, 2), { ...basePointStyle, name: "A" });
+  const B = board.create("point", Array(-2, -2), { ...basePointStyle, name: "B" });
+
+  A.setAttribute({ name: () => tex(`A = (${fmt(A.X())},\\; ${fmt(A.Y())})`) });
+  B.setAttribute({ name: () => tex(`B = (${fmt(B.X())},\\; ${fmt(B.Y())})`) });
+
+  const C = board.create("point", [() => A.X(), () => B.Y()], { visible: false });
+
+  board.create("line", [A, B], { strokeColor: "#e879f9", strokeWidth: 2.5 });
+  board.create("segment", [B, C], { strokeColor: "#4ade80", dash: 2 });
+  board.create("segment", [C, A], { strokeColor: "#4ade80", dash: 2 });
+
+  board.create("text", [
+    () => (A.X() + B.X()) / 2,
+    () => B.Y(),
+    () => (Math.abs(B.X() - A.X()) > 1e-9 ? tex(`\\Delta x = ${fmt(Math.abs(B.X() - A.X()))}`) : ""),
+  ], {
+    color: "#4ade80",
+    fontSize: 14,
+    anchorX: "middle",
+    anchorY: "top",
+    parse: false,
+    fixed: true,
+  });
+
+  board.create("text", [
+    () => A.X(),
+    () => (A.Y() + B.Y()) / 2,
+    () => (Math.abs(B.Y() - A.Y()) > 1e-9 ? tex(`\\Delta y = ${fmt(Math.abs(B.Y() - A.Y()))}`) : ""),
+  ], {
+    color: "#4ade80",
+    fontSize: 14,
+    anchorX: "left",
+    anchorY: "middle",
+    cssStyle: "padding-left: 14px;",
+    parse: false,
+    fixed: true,
+  });
+
+  function renderMath() {
+    const dx = B.X() - A.X();
+    const dy = B.Y() - A.Y();
+
+    let kStr = "\\text{odefinierad}";
+    let eqStr = `x = ${fmt(A.X())}`;
+
+    if (Math.abs(dx) > 1e-9) {
+      const k = dy / dx;
+      const m = A.Y() - k * A.X();
+      kStr = fmt(k);
+
+      const kPart = Math.abs(k) < 1e-9 ? "" : Math.abs(k - 1) < 1e-9 ? "x" : Math.abs(k + 1) < 1e-9 ? "-x" : `${fmt(k)}x`;
+      const mPart = Math.abs(m) < 1e-9 ? (kPart === "" ? "0" : "") : m > 0 ? (kPart ? ` + ${fmt(m)}` : fmt(m)) : ` - ${fmt(Math.abs(m))}`;
+      eqStr = `y = ${kPart}${mPart}`;
+    }
+
+    const latex = `
+      \\begin{aligned}
+      \\text{Punkt A: } (x_1, y_1) &= (${fmt(A.X())},\\; ${fmt(A.Y())}) \\\\
+      \\text{Punkt B: } (x_2, y_2) &= (${fmt(B.X())},\\; ${fmt(B.Y())}) \\\\
+      k = \\frac{\\Delta y}{\\Delta x} = \\frac{y_2 - y_1}{x_2 - x_1} &= \\frac{${fmt(B.Y())} - ${sub(A.Y())}}{${fmt(B.X())} - ${sub(A.X())}} = ${kStr}
+      \\end{aligned}
+    `;
+
+    overlay.innerHTML = `<div id="katex-main"></div><div style="text-align:center"><span class="eq-badge" id="katex-eq"></span></div>`;
+    katex.render(latex, document.getElementById("katex-main")!, { displayMode: true });
+    katex.render(eqStr, document.getElementById("katex-eq")!, { displayMode: false });
+  }
+
+  // Helskärmshantering
+  function syncFullscreenState(isFs: boolean) {
+    wrapper.classList.toggle("is-fullscreen", isFs);
+    iconExpand.style.display = isFs ? "none" : "block";
+    iconCompress.style.display = isFs ? "block" : "none";
+    requestAnimationFrame(() => {
+      board.resizeContainer(wrapper.clientWidth, wrapper.clientHeight);
+    });
+  }
+
+  fsBtn.addEventListener("click", async () => {
+    const isCurrentlyFs = wrapper.classList.contains("is-fullscreen") || Boolean(document.fullscreenElement);
+    if (!isCurrentlyFs) {
+      if (wrapper.requestFullscreen) {
+        try {
+          await wrapper.requestFullscreen();
+        } catch {
+          syncFullscreenState(true); // Fallback för t.ex. iPhone Safari
+        }
+      } else {
+        syncFullscreenState(true);
+      }
+    } else {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        syncFullscreenState(false);
+      }
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    syncFullscreenState(Boolean(document.fullscreenElement));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && wrapper.classList.contains("is-fullscreen") && !document.fullscreenElement) {
+      syncFullscreenState(false);
+    }
+  });
+
+  board.on("update", renderMath);
+  renderMath();
+</script>

@@ -3,7 +3,7 @@ title: Linjära funktioner
 description: Proportionalitet, linjers lutning, y=kx+m.
 sidebar:
   order: 20
-  hidden: true
+  hidden: false
 # forkunskaper:
 #   - /matematik/omrade/lektion/
 ---
@@ -13,7 +13,11 @@ import GeoGebra from '../../../../components/GeoGebra.astro';
 import Desmos from '../../../../components/Desmos.astro';
 import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
+import RataLinjen from '../../../../components/RataLinjen.astro';
 
+Interakiv animering av räta linjens ekvation. Dra i punkterna $A$ och $B$:
+{/*Astro component js embed*/}
+ <RataLinjen /> 
 
 {/* Lägga in bilder från assets */}
 {/*![Trigonometri definitioner](../../../../assets/matematik/trigdef.png)*/}
