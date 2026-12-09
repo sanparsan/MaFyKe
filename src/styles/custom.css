@@ -136,9 +136,15 @@ header.header .social-icons {
 		display: none;
 	}
 
-	html:not([data-visa-hogerspalt]) [data-has-sidebar][data-has-toc] .main-pane {
+	html:not([data-visa-hogerspalt])[data-has-sidebar][data-has-toc] .main-pane {
 		--sl-content-margin-inline: auto;
-		width: calc(100% - var(--sl-sidebar-width));
+		order: 1;
+		width: 100%;
+	}
+
+	html:not([data-visa-hogerspalt])[data-has-sidebar][data-has-toc] .main-pane main {
+		max-width: var(--sl-content-width);
+		margin-inline: auto;
 	}
 }
 
