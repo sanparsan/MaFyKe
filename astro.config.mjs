@@ -71,11 +71,24 @@ export default defineConfig({
 	},
 	{
 		label: 'Fysik',
-		items: [{ autogenerate: { directory: 'fysik' } }],
+		items: [
+			{ label: 'Introduktion', items: [{ autogenerate: { directory: 'fysik/introduktion' } }] },
+			{ label: 'Storheter och enheter', items: [{ autogenerate: { directory: 'fysik/storheter-och-enheter' } }] },
+			{ label: 'Krafter', items: [{ autogenerate: { directory: 'fysik/krafter' } }] },
+			{ label: 'Rörelse', items: [{ autogenerate: { directory: 'fysik/rorelse' } }] },
+			{ label: 'Biofysik', items: [{ autogenerate: { directory: 'fysik/biofysik' } }] },
+			{ label: 'Medicinsk fysik', items: [{ autogenerate: { directory: 'fysik/medicinsk-fysik' } }] },
+		],
 	},
 	{
 		label: 'Kemi',
-		items: [{ autogenerate: { directory: 'kemi' } }],
+		items: [
+			{ label: 'Atomer', items: [{ autogenerate: { directory: 'kemi/atomer' } }] },
+			{ label: 'Stökiometri', items: [{ autogenerate: { directory: 'kemi/stoikiometri' } }] },
+			{ label: 'Kemisk bindning', items: [{ autogenerate: { directory: 'kemi/kemisk-bindning' } }] },
+			{ label: 'Analytisk kemi', items: [{ autogenerate: { directory: 'kemi/analytisk-kemi' } }] },
+			
+		],
 	},
 ],
 		}),
