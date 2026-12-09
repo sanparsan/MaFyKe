@@ -1,0 +1,52 @@
+<button type="button" class="hogerspalt-knapp" aria-pressed="false">Visa högerspalt</button>
+
+<script is:inline>
+	(() => {
+		const storageKey = 'mafyke-visa-hogerspalt';
+
+		const applyState = () => {
+			const on = localStorage.getItem(storageKey) === 'true';
+			document.documentElement.toggleAttribute('data-visa-hogerspalt', on);
+			document.querySelectorAll('.hogerspalt-knapp').forEach((btn) => {
+				btn.setAttribute('aria-pressed', String(on));
+				btn.textContent = on ? 'Dölj högerspalt' : 'Visa högerspalt';
+			});
+		};
+
+		applyState();
+		document.addEventListener('astro:after-swap', applyState);
+
+		if (!window.__mafykeTocInit) {
+			window.__mafykeTocInit = true;
+			document.addEventListener('click', (e) => {
+				if (!e.target.closest('.hogerspalt-knapp')) return;
+				const on = localStorage.getItem(storageKey) === 'true';
+				localStorage.setItem(storageKey, String(!on));
+				applyState();
+			});
+		}
+	})();
+</script>
+
+<style>
+	.hogerspalt-knapp {
+		margin-bottom: 1rem;
+		padding: 0.35rem 0.75rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+	.hogerspalt-knapp:hover {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-accent);
+	}
+	/* Knappen behövs bara när sidan har en högerspalt, dvs. på smala skärmar syns den inte */
+	@media (max-width: 72rem) {
+		.hogerspalt-knapp {
+			display: none;
+		}
+	}
+</style>

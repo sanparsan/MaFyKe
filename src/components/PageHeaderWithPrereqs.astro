@@ -2,6 +2,7 @@
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
 import logoUrl from '../assets/mafyke-logo.svg?url';
+import TocToggle from './TocToggle.astro';
 
 const { entry, id } = Astro.locals.starlightRoute;
 const arStartsida = id === '' || id === 'index' || entry.id === 'index.mdx' || entry.id === 'index.md';
@@ -35,7 +36,10 @@ const lankadeForkunskaper = forkunskaper.map((sokvag) => {
 		<img src={logoUrl} alt="MaFyKe" class="startsida-logga" />
 	</h1>
 ) : (
-	<Default {...Astro.props} />
+	<>
+		<Default {...Astro.props} />
+		{Astro.locals.starlightRoute.toc && <TocToggle />}
+	</>
 )}
 
 {lankadeForkunskaper.length > 0 && (

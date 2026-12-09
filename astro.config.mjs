@@ -25,7 +25,6 @@ export default defineConfig({
 					lang: 'sv',
 				},
 			},
-			tableOfContents: false,
 			routeMiddleware: './src/routeData.ts',
 
 			head: [

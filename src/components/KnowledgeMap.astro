@@ -19,6 +19,31 @@ function formateraNamn(slug: string) {
 	return slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
+// Ordning och namn på områden. Samma ordning som i sidebar i astro.config.mjs.
+// Mappar som inte finns här hamnar sist med automatiskt namn.
+const omradesOrdning: Record<string, { slug: string; namn: string }[]> = {
+	matematik: [
+		{ slug: 'funktioner', namn: 'Funktioner' },
+		{ slug: 'trigonometri', namn: 'Trigonometri' },
+		{ slug: 'derivator', namn: 'Derivator' },
+		{ slug: 'integraler', namn: 'Integraler' },
+	],
+	fysik: [
+		{ slug: 'introduktion', namn: 'Introduktion' },
+		{ slug: 'storheter-enheter', namn: 'Storheter och enheter' },
+		{ slug: 'krafter', namn: 'Krafter' },
+		{ slug: 'rorelse', namn: 'Rörelse' },
+		{ slug: 'biofysik', namn: 'Biofysik' },
+		{ slug: 'medicinsk-fysik', namn: 'Medicinsk fysik' },
+	],
+	kemi: [
+		{ slug: 'atomer', namn: 'Atomer' },
+		{ slug: 'stokiometri', namn: 'Stökiometri' },
+		{ slug: 'kemisk-bindning', namn: 'Kemisk bindning' },
+		{ slug: 'analytisk-kemi', namn: 'Analytisk kemi' },
+	],
+};
+
 const amnen = [
 	{ key: 'matematik', label: 'Matematik', farg: '#3b82f6', ikon: '♾️' },
 	{ key: 'fysik', label: 'Fysik', farg: '#10b981', ikon: '🧲' },
@@ -26,6 +51,8 @@ const amnen = [
 ];
 
 const amnesData = amnen.map((amne) => {
+	const ordningsLista = omradesOrdning[amne.key] ?? [];
+
 	const amnesLektioner = lektioner.filter((s) =>
 		s.id.toLowerCase().startsWith(amne.key + '/')
 	);
@@ -44,12 +71,13 @@ const amnesData = amnen.map((amne) => {
 		const url = `/${rentId}/`;
 
 		if (!omradenMap.has(kapSlug)) {
+			const index = ordningsLista.findIndex((o) => o.slug === kapSlug);
 			omradenMap.set(kapSlug, {
 				slug: kapSlug,
-				namn: formateraNamn(kapSlug),
+				namn: index >= 0 ? ordningsLista[index].namn : formateraNamn(kapSlug),
 				antal: 1,
 				forstaUrl: url,
-				ordning: sida.data.sidebar?.order ?? 999,
+				ordning: index >= 0 ? index : 999,
 			});
 		} else {
 			const befintlig = omradenMap.get(kapSlug)!;
@@ -57,10 +85,12 @@ const amnesData = amnen.map((amne) => {
 		}
 	});
 
+	const omraden = Array.from(omradenMap.values()).sort((a, b) => a.ordning - b.ordning);
+
 	return {
 		...amne,
 		totaltAntal: amnesLektioner.length,
-		omraden: Array.from(omradenMap.values()),
+		omraden,
 	};
 });
 ---

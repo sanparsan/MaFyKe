@@ -159,6 +159,18 @@ header.header .social-icons {
 }
 
 
+/* Högerspalten (innehållsförteckningen) är dold som standard och visas när användaren slår på den */
+@media (min-width: 72rem) {
+	html:not([data-visa-hogerspalt]) .right-sidebar-container {
+		display: none;
+	}
+
+	html:not([data-visa-hogerspalt]) [data-has-sidebar][data-has-toc] .main-pane {
+		--sl-content-margin-inline: auto;
+		width: calc(100% - var(--sl-sidebar-width));
+	}
+}
+
 /* Skydd så att långa KaTeX-formler och interaktiva element aldrig spiller över kanten */
 .main-pane main .katex-display {
 	overflow-x: auto;
