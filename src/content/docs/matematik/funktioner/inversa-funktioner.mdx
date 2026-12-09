@@ -8,6 +8,7 @@ forkunskaper:
 - /matematik/funktioner/funktionsbegreppet/
 - /matematik/funktioner/andragradsfunktioner/
 - /matematik/funktioner/potensfunktioner/
+- /matematik/funktioner/exponentialfunktioner/
 ---
 
 import YouTube from '../../../../components/YouTube.astro';
@@ -25,7 +26,7 @@ Rent praktiskt innebär detta att en invers till en funktion gör det som funkti
 För att detta ska vara möjligt måste båda funktionerna vara injektiva (ett-till-ett) funktioner.\
 Detta betyder att funktionen inte får ha samma funktionsvärde för två olika variabelvärden.\
 Grafmässigt innebär detta att det inte ska gå att dra någon horisontell linje som skär grafen mer än en gång.\
-Om så är falet kan ibland definitionsmängden inskränkas så att injektivitet uppfylls.
+Om så är fallet kan ibland definitionsmängden inskränkas så att injektivitet uppfylls.
 
 Detta förstås bäst med ett exempel:
 
@@ -40,20 +41,24 @@ Graferna till dessa funktioner visas nedan tillsammans med linjen $y=x$:
 Vi ser att $f(x)=x^2$ inte är injektiv på hela sin definitionsmängd eftersom vi kan dra horisontella linjer som korsar grafen mer än en gång.\
 $g(x)=\sqrt{x}$ har inte det problemet, den är redan injektiv på hela sin definitionsmängd.
 
-Om vi för $f(x)=x^2$ gör restiktionen $x\geqslant 0$ så uppfyller även denna funktion kravet på injektivitet eftersom den streckade delen av i bilden försvinner.
+Om vi för $f(x)=x^2$ gör restiktionen $x\geqslant 0$ så uppfyller även denna funktion kravet på injektivitet eftersom den streckade delen\
+av grafen till $y=f(x)$ i bilden försvinner.
 
 Med denna restriktion får vi nu:
 
 $f(g(x))=(\sqrt{x})^2=x$ och $g(f(x))=\sqrt{x^2}=x$
 
-Därmed är $f(x)=x^2$ och $g(x)=\sqrt{x}$ varandras inverser och alltså varandras spegelbilder i linjen $y=x$ vilket syns i bilden ovan.
-Varje punkt på den ena kurvan speglas i linjen $y=x$ och bildar en punkt på den andra kurvan.
-Illustrationen visar hur punktern $(2,4)$ och $(2,4)$ speglas.
+Därmed är $f(x)=x^2$ och $g(x)=\sqrt{x}$ varandras inverser!
+
+De är då också varandras spegelbilder i linjen $y=x$ vilket syns i bilden ovan.\
+Varje punkt på den ena kurvan speglas i linjen $y=x$ och bildar en punkt på den andra kurvan.\
+Illustrationen visar hur punktern $(2,4)$ och $(4,2)$ speglas i $y=x$.
 
 Inversa funktioner är viktiga!
 
 En exponentialfunktion har en logaritmfunktion som invers och tvärtom.\
-En sinusfunktion (med restriktion på definitionsmängden) har en invers som är en arcsinus-funktion.
+En sinusfunktion (med restriktion på definitionsmängden) har en invers som är en arcsinus-funktion.\
+Vi använder alltså inverser när vi logaritmerar en exponentialekvation och när beräknar en vinkel med trigonometri.
 
 Nedan kan du spela en tyst videoanimering som illustrerar inversa funktioner.\
 I detta fall visas funktionerna $e^x$ och $\ln(x)$ som är varandras inverser.\
@@ -79,6 +84,13 @@ Vi får nu $f^{-1}(x)$ genom att bara byta $x$ mot $y$ och får:
 $f^{-1}(x)=\ln x$
 
 Alltså: $\quad f(x)=e^x\Rightarrow f^{-1}(x)=\ln x\quad$ och $\quad f(x)=\ln x\Rightarrow f^{-1}(x)=e^x$.
+
+Observera att definitionsmängden för $f(x)$ motsvarar värdemängden för $f^{-1}(x)$ och tvärtom.\
+Detta kan vi se i animeringen ovan:
+
+$f(x)=e^x$ har $D_f=\mathbb{R}$ och $V_f=(0,\infty)$.
+
+$f^{-1}(x)=\ln x$ har $D_{f^{-1}}=(0,\infty)$ och $V_{f^{-1}}=\mathbb{R}$.
 
 :::note[Inversa funktioner]
 Om $f(x)$ är inverterbar (injektiv) med inversen $g(x)$:
