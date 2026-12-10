@@ -1,0 +1,213 @@
+---
+import "katex/dist/katex.min.css";
+---
+
+<div class="orbital-widget">
+  <div class="toolbar">
+    <div class="btn-group" id="orbital-buttons">
+      <button id="btn-1s" data-orb="1s" class="active"></button>
+      <button id="btn-2s" data-orb="2s"></button>
+      <button id="btn-2pz" data-orb="2pz"></button>
+      <button id="btn-3dz2" data-orb="3dz2"></button>
+    </div>
+    <button id="resample-btn" class="secondary">Slumpa ny mätning</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="orbital-canvas" width="360" height="360"></canvas>
+    <p id="orbital-desc" class="caption"></p>
+  </div>
+</div>
+
+<script>
+  import katex from "katex";
+
+  const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+
+  document.getElementById("btn-1s")!.innerHTML = tex("1s\\,(n=1,\\,l=0)");
+  document.getElementById("btn-2s")!.innerHTML = tex("2s\\,(n=2,\\,l=0)");
+  document.getElementById("btn-2pz")!.innerHTML = tex("2p_z\\,(n=2,\\,l=1)");
+  document.getElementById("btn-3dz2")!.innerHTML = tex("3d_{z^2}\\,(n=3,\\,l=2)");
+
+  const canvas = document.getElementById("orbital-canvas") as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  const descEl = document.getElementById("orbital-desc")!;
+  let currentOrbital = "1s";
+
+  // Analytiska vågfunktioner för väte (i atomära enheter, a0 = 1)
+  // Returnerar { prob: |psi|^2, sign: tecken på psi }
+  const ORBITALS: Record<
+    string,
+    {
+      range: number;
+      maxP: number;
+      desc: string;
+      eval: (r: number, cosT: number) => { prob: number; sign: number };
+    }
+  > = {
+    "1s": {
+      range: 6,
+      maxP: 1.0,
+      desc: `1s-orbitalen är sfäriskt symmetrisk. Sannolikheten att hitta elektronen avtar med avståndet från kärnan. Störst sannolikhet är på avståndet ${tex("a_0")} som kallas Bohrradien.`,
+      eval: (r, cosT) => {
+        const psi = Math.exp(-r);
+        return { prob: psi * psi, sign: 1 };
+      },
+    },
+    "2s": {
+      range: 14,
+      maxP: 0.15,
+      desc: `2s-orbitalen har en radiell nod (vid ${tex("r = 2a_0")}) där sannolikheten att hitta elektronen är exakt noll.`,
+      eval: (r, cosT) => {
+        const psi = (2 - r) * Math.exp(-r / 2) * 0.35;
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "2pz": {
+      range: 14,
+      maxP: 0.15,
+      desc: `2p_z-orbitalen har ett nodplan i ${tex("xy")}-planet (${tex("z = 0")}). Färgerna visar vågfunktionens olika fas (${tex("+ / -")}).`,
+      eval: (r, cosT) => {
+        const psi = r * Math.exp(-r / 2) * cosT * 0.35;
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "3dz2": {
+      range: 24,
+      maxP: 0.08,
+      desc: `3d_z²-orbitalen har två koniska nodplan och en karakteristisk "badring" runt midjan.`,
+      eval: (r, cosT) => {
+        const psi = r * r * Math.exp(-r / 3) * (3 * cosT * cosT - 1) * 0.06;
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+  };
+
+  function drawOrbital(key: string) {
+    const config = ORBITALS[key];
+    const W = canvas.width;
+    const H = canvas.height;
+    const R = config.range;
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, W, H);
+
+    // Rita koordinataxlar
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 0);
+    ctx.lineTo(W / 2, H);
+    ctx.moveTo(0, H / 2);
+    ctx.lineTo(W, H / 2);
+    ctx.stroke();
+
+    // Rejection sampling (Monte Carlo)
+    let accepted = 0;
+    const targetPoints = 18000;
+    let safety = 0;
+
+    while (accepted < targetPoints && safety < 600000) {
+      safety++;
+      const x = (Math.random() * 2 - 1) * R;
+      const z = (Math.random() * 2 - 1) * R;
+      const r = Math.sqrt(x * x + z * z);
+      if (r === 0 || r > R) continue;
+
+      const cosT = z / r;
+      const { prob, sign } = config.eval(r, cosT);
+
+      if (Math.random() * config.maxP < prob) {
+        const px = ((x / R) * 0.5 + 0.5) * W;
+        const py = ((-z / R) * 0.5 + 0.5) * H; // Minus för att z-axeln ska peka uppåt
+
+        ctx.fillStyle = sign > 0 ? "rgba(56, 189, 248, 0.45)" : "rgba(244, 114, 182, 0.45)";
+        ctx.fillRect(px, py, 1.6, 1.6);
+        accepted++;
+      }
+    }
+
+    // Markera kärnan i origo
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    descEl.innerHTML = config.desc;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("#orbital-buttons button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelector("#orbital-buttons .active")?.classList.remove("active");
+      btn.classList.add("active");
+      currentOrbital = btn.dataset.orb || "1s";
+      drawOrbital(currentOrbital);
+    });
+  });
+
+  document.getElementById("resample-btn")!.addEventListener("click", () => {
+    drawOrbital(currentOrbital);
+  });
+
+  drawOrbital("1s");
+</script>
+
+<style>
+  .orbital-widget {
+    border: 1px solid var(--sl-color-gray-5, #cbd5e1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--sl-color-bg-nav, #f8fafc);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  #orbital-buttons button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    padding: 0 0.75rem;
+    margin: 0;
+    border-radius: 6px;
+    border: 1px solid var(--sl-color-gray-4, #94a3b8);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  #orbital-buttons button.active {
+    background: #0284c7;
+    color: white;
+    border-color: #0284c7;
+  }
+  .canvas-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas {
+    border-radius: 8px;
+    max-width: 100%;
+    height: auto;
+  }
+  .caption {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 48ch;
+  }
+</style>

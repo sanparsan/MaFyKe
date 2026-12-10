@@ -1,0 +1,70 @@
+---
+title: Orbitaler
+description: Elektronorbitaler och deras egenskaper. Väteatomen som exempel.
+sidebar:
+   order: 40
+   hidden: false
+# forkunskaper:
+   #- /matematik/omrade/lektion/
+---
+
+import YouTube from '../../../../components/YouTube.astro';
+import GeoGebra from '../../../../components/GeoGebra.astro';
+import Desmos from '../../../../components/Desmos.astro';
+import PhET from '../../../../components/PhET.astro';
+import ManimVideo from '../../../../components/ManimVideo.astro';
+import HydrogenOrbitals from '../../../../components/HydrogenOrbitals.astro';
+import HydrogenOrbitals3D from '../../../../components/HydrogenOrbitals3D.astro';
+
+Skalmodellen är en förenklad modell av atomen som beskriver elektronerna som cirkulerande partiklar i bestämda banor runt atomkärnan.\
+I verkligheten beter sig elektronerna mer som vågor än partiklar, och de kan inte beskrivas som att de befinner sig i en bestämd bana.
+
+För att bättre beskriva elektronerna används istället **orbitaler**, som är områden i rymden där det är *mest sannolikt* att hitta en elektron.\
+Orbitalerna har olika former och energinivåer, och de kan beskrivas med hjälp av kvantmekaniska modeller.
+## Väteatomen och dess orbitaler
+På denna sida kommer vi att titta på väteatomen, som är den enklaste atomen med endast en elektron, och hur några orbitaler ser ut.\
+Då behöver vi definiera tre olika kvanttal som beskriver elektronens tillstånd: **huvudkvanttalet** ($\bm{n}$), **bikvanttalet** ($\bm{l}$) och **magnetkvanttalet** ($\bm{m}$).
+
+**Huvudkvanttalet,** $\bm{n}$: Beskriver energinivån och storleken på orbitalen. Det kan vara ett heltal från $1$ och uppåt.\
+**Bikvanttalet,** $\bm{l}$: Beskriver orbitalens form och kan vara ett heltal från $0$ till $n-1$.\
+**Magnetkvanttalet,** $\bm{m}$: beskriver orienteringen av orbitalen i rymden och kan vara ett heltal från $-l$ till $+l$. Skrivs ofta som $m_l$.
+
+Dessa tre kvanttal tillsammans bestämmer elektronens tillstånd och därmed vilken orbital den befinner sig i.
+
+Huvudkvanttalet $n$ bestämmer "huvudkskalet" (k-skal, l-skal, m-skal osv kallas de ibland förrvirrande nog, men k-skalet betyder $n=1$, m-skalet betyder $n=2$, osv).\
+Detta är alltså de "vanliga elektronskalen".
+
+Man kan säga att kvanttalen $\bm{l}$ och $\bm{m}$ är "underskal" till de vanliga elektronskalen, som vi kan kalla "huvudskal".
+
+Det finns allstå flera "skal" inom varje vanligt elektronskal, vilket i princip motsvarar olika tillstånd hos atomen inom samma "huvudskal" (huvudkvanttal).\
+(Det finns även ett fjärde kvanttal, **spinnkvanttalet**, som beskriver elektronens spinn, men det går vi inte in på här.)
+
+Orbitalerna kallas s, p, d och f-orbitaler beroende på deras form, som bestäms av bikvanttalet $l$, där $l=0$ motsvarar s-orbitaler, $l=1$ motsvarar p-orbitaler, $l=2$ motsvarar d-orbitaler och $l=3$ motsvarar f-orbitaler.
+\
+I animeringarna nedan finns exempel på s, p och d-orbitaler, men det finns även f-orbitaler som är ännu mer komplexa i sin form.
+ 
+### Några väteorbitaler i 2D
+<HydrogenOrbitals />
+
+### Några väteorbitaler i 3D
+Nedan är animeringen utvidgad till 3D, där du kan rotera och zooma in på orbitalerna.\
+Det som visas är alltså sannolikhetsfördelningen för var elektronen kan befinna sig i rymden, och inte en bestämd bana som i skalmodellen.
+<HydrogenOrbitals3D />
+
+Det är alltså ren kvantmekanik (kvantfysik) som ligger till grund för all kemi, och som förklarar varför atomer beter sig som de gör.\
+Matematiskt sett är det *Schrödingerekvationen* som beskriver elektronens vågfunktion, och lösningarna till denna ekvation ger oss orbitalerna och deras egenskaper.
+
+Vill man förstå kemi på riktigt måste man studera grunderna i kvantmekanik, vilket kräver en del matematik och fysik.\
+Väteatomen är ett specialfall som kan lösas analytiskt, men för flerelektronatomer krävs numeriska metoder och approximationer.
+
+Man definierar inom fysikalisk kemi även molekylorbitaler och sk hybridorbitaler, som är kombinationer av atomorbitaler och som beskriver elektronerna i molekyler.\
+Dessa orbitaler är viktiga för att förstå kemiska bindningar och molekylers struktur och används inom kvantkemi och molekylmodellering.\
+Ett exempel är inom läkemedelsutveckling, där man använder kvantkemiska metoder för genom modellering designa läkemedel som binder till specifika målproteiner i kroppen.
+
+I botten återfinns vågor, dvs sinus- och cosinusfunktioner, som beskriver elektronens vågfunktion. Det är inte det första man tänker på inom läkemedelsutveckling!
+
+Och ännu konstigare blir det när man för in kvanttal även för atomkärnan. Det blir alltså "vågor på vågor på vågor" som beskriver atomkärnan, elektronen och molekylen.\
+På denna nivå går det inte särskilja mellan fysik och kemi, utan det är samma fysikaliska lagar som styr allt.\
+Kärnspinn och kärnmagnetism är exempel på fenomen som påverkar kemiska reaktioner och molekylers egenskaper, och som kan utnyttjas inom bland annat medicinsk bilddiagnostik (t.ex. magnetresonanstomografi, MRI) som förklaras i fysikavsnittet Medicinsk fysik.
+
+**Vågor är grunden till i princip allt, så slarva inte med cosinus och sinus!** 😊

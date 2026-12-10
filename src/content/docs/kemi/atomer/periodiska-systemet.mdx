@@ -2,8 +2,8 @@
 title: Periodiska systemet
 description: Periodiska systemets uppbyggnad, grupper och perioder, samt hur man kan använda det för att förstå grundämnens egenskaper.
 sidebar:
-   order: 20
-   hidden: true
+   order: 30
+   hidden: false
 # forkunskaper:
    #- /matematik/omrade/lektion/
 ---
@@ -14,4 +14,27 @@ import Desmos from '../../../../components/Desmos.astro';
 import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
 
-Sidan är under utveckling...
+Periodiska systemet är en tabell som visar alla grundämnen utifrån deras atomnummer, elektronkonfiguration och därmed kemiska egenskaper.\
+Här nedan finns en interaktiv version av det periodiska systemet som du kan utforska. Klicka på ett grundämne för att se mer information om det.\
+Länk till dedikerade sidan för det interaktiva [periodiska systemet](https://ptable.com/?lang=sv#)
+
+<iframe
+  className="periodiska-systemet"
+  src="https://ptable.com/?lang=sv#"
+  title="Interaktivt periodiskt system"
+/>
+
+## Perioder och grupper
+Grundämnena är ordnade i **perioder** (rader) och **grupper** (kolumner).
+### Perioder 
+De horisontella raderna. Periodens nummer representerar *antalet elektronskal* som atomerna har.\
+Till exempel har alla grundämnen i den första perioden (väte och helium) ett elektronskal (i sitt grundtillstånd), medan grundämnena i den andra perioden (litium till neon) har två elektronskal i grundtillståndet.\
+Grundtillståndet är det mest stabila tillståndet för en atom, där elektronerna befinner sig i de lägsta möjliga energinivåerna.
+Periodtalet påverkar grundämnenas kemiska egenskaper, eftersom antalet elektronskal påverkar hur elektronerna är arrangerade runt atomkärnan och därmed hur atomerna interagerar med varandra.\
+Detta tal påverkar även atomernas storlek, eftersom fler elektronskal innebär att elektronerna är längre bort från kärnan, vilket i allmänhet gör atomen större.\
+Riktigt så enkelt är det dock inte, eftersom även antalet protoner i kärnan påverkar hur starkt elektronerna dras mot kärnan, vilket också påverkar atomens storlek, men en trend finns mot större atomer ju längre åt höger i periodiska systemet.
+### Grupper
+De vertikala kolumnerna. Gruppens nummer representerar *antal valenselektroner*. Grundämnen i samma grupp har samma antal valenselektroner och därmed liknande kemiska egenskaper.\
+Till exempel har alla grundämnen i grupp 1 (alkalimetallerna) en valenselektron, vilket gör dem mycket reaktiva och benägna att bilda positiva joner.\
+Grupp 18 (ädelgaserna) har å andra sidan fullt yttre elektronskal, vilket gör dem mycket stabila och i stort sett icke-reaktiva.
+

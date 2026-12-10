@@ -28,12 +28,33 @@
 	line-height: 1.7;
 }
 
-/* 3. Justera storleken på rubrikerna */
+/* 3. Justera tomt avstånd före rubrikerna (md) */
+.sl-markdown-content .sl-heading-wrapper {
+	margin-top: 1.25rem;
+	margin-bottom: 0.4rem;
+}
 
-/* Justera storleken på sidans huvudtitel (från frontmatter "title") */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	margin-top: 1.5rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+	margin-top: 1rem;
+}
+
+/* 3. Rubriker och avstånd i MDX-innehåll */
 h1#_top {
 	font-size: 2.1rem;
 	line-height: 1.2;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4 {
+	line-height: 1.25;
+	margin-top: 0;
+	margin-bottom: 0;
 }
 
 .sl-markdown-content h1 {
@@ -42,12 +63,35 @@ h1#_top {
 
 .sl-markdown-content h2 {
 	font-size: 1.45rem;
-	margin-top: 2rem;
 }
 
 .sl-markdown-content h3 {
 	font-size: 1.2rem;
-	margin-top: 1.5rem;
+}
+
+.sl-markdown-content h4 {
+	font-size: 1.05rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper {
+	margin-bottom: 0.35rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	margin-top: 1.85rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+	margin-top: 0.85rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h4 {
+	margin-top: 0.65rem;
+}
+
+.sl-markdown-content > :has(+ .sl-heading-wrapper.level-h3),
+.sl-markdown-content > :has(+ .sl-heading-wrapper.level-h4) {
+	margin-bottom: 0.25rem;
 }
 
 /* 4. Dölj länkkedjan bredvid rubriker */
@@ -118,6 +162,13 @@ header.header .social-icons {
 .sl-markdown-content .sida-vid-sida .starlight-aside {
 	margin: 0 !important;
 	max-width: 100%;
+}
+
+.sl-markdown-content .periodiska-systemet {
+  display: block;
+  width: 100%;
+  height: clamp(20rem, 75dvh, 56rem);
+  border: 0;
 }
 
 /* Stapla på varandra på mobil och stående surfplatta */

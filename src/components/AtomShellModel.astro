@@ -1,0 +1,232 @@
+---
+// src/components/AtomShellModel.astro
+---
+
+<div class="atom-widget">
+  <div class="controls">
+   <label for="proton-slider">
+  Antal protoner (<em>Z</em>): <strong id="z-display">1</strong> (<span id="name-display">Väte</span>)
+</label>
+    <input type="range" id="proton-slider" min="1" max="20" value="1" />
+  </div>
+
+  <div class="stage">
+    <svg id="atom-svg" viewBox="-160 -160 320 320" width="320" height="320">
+      <g id="shells-layer"></g>
+      <g id="nucleus-layer"></g>
+    </svg>
+
+    <div class="info-card">
+      <div class="nuclide-notation">
+        <div class="numbers">
+          <span id="mass-number">1</span>
+          <span id="atomic-number">1</span>
+        </div>
+        <span id="element-symbol" class="symbol">H</span>
+      </div>
+      <ul>
+        <li><strong>Protoner (<em>Z</em>):</strong> <span id="p-count">1</span></li>
+        <li><strong>Neutroner (<em>N</em>):</strong> <span id="n-count">0</span></li>
+        <li><strong>Elektroner:</strong> <span id="e-count">1</span></li>
+        <li><strong>Masstal (<em>A</em>):</strong> <span id="a-count">1</span></li>
+        <li><strong>Skalkonfiguration:</strong> <span id="shell-config">1</span></li>
+</ul>
+      <div class="legend">
+        <span class="dot proton"></span> Proton
+        <span class="dot neutron"></span> Neutron
+        <span class="dot electron"></span> Elektron
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // [Symbol, Namn, Neutroner i stabilaste isotopen]
+  const ELEMENTS = [
+    null,
+    ['H', 'Väte', 0], ['He', 'Helium', 2], ['Li', 'Litium', 4], ['Be', 'Beryllium', 5],
+    ['B', 'Bor', 6], ['C', 'Kol', 6], ['N', 'Kväve', 7], ['O', 'Syre', 8],
+    ['F', 'Fluor', 10], ['Ne', 'Neon', 10], ['Na', 'Natrium', 12], ['Mg', 'Magnesium', 12],
+    ['Al', 'Aluminium', 14], ['Si', 'Kisel', 14], ['P', 'Fosfor', 16], ['S', 'Svavel', 16],
+    ['Cl', 'Klor', 18], ['Ar', 'Argon', 22], ['K', 'Kalium', 20], ['Ca', 'Kalcium', 20]
+  ];
+
+  const slider = document.getElementById('proton-slider');
+  const shellsLayer = document.getElementById('shells-layer');
+  const nucleusLayer = document.getElementById('nucleus-layer');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function createSvgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function renderAtom(Z) {
+    const [symbol, name, N] = ELEMENTS[Z];
+    const A = Z + N;
+
+    // Uppdatera text
+    document.getElementById('z-display').textContent = Z;
+    document.getElementById('name-display').textContent = name;
+    document.getElementById('mass-number').textContent = A;
+    document.getElementById('atomic-number').textContent = Z;
+    document.getElementById('element-symbol').textContent = symbol;
+    document.getElementById('p-count').textContent = Z;
+    document.getElementById('n-count').textContent = N;
+    document.getElementById('e-count').textContent = Z;
+    document.getElementById('a-count').textContent = A;
+
+    // 1. Rita kärnan (Fermat-spiral för jämn packning)
+    nucleusLayer.innerHTML = '';
+    const nucleons = [];
+    // Blanda protoner och neutroner jämnt
+    let pLeft = Z, nLeft = N;
+    while (pLeft > 0 || nLeft > 0) {
+      if (pLeft >= nLeft && pLeft > 0) { nucleons.push('proton'); pLeft--; }
+      else if (nLeft > 0) { nucleons.push('neutron'); nLeft--; }
+    }
+
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    nucleons.forEach((type, i) => {
+      const r = i === 0 ? 0 : 4.2 * Math.sqrt(i);
+      const theta = i * goldenAngle;
+      const cx = r * Math.cos(theta);
+      const cy = r * Math.sin(theta);
+
+      nucleusLayer.appendChild(createSvgEl('circle', {
+        cx, cy, r: 5.5,
+        fill: type === 'proton' ? '#ef4444' : '#94a3b8',
+        stroke: '#1e293b',
+        'stroke-width': '1'
+      }));
+    });
+
+    // 2. Fördela elektroner i skal [2, 8, 8, 2]
+    shellsLayer.innerHTML = '';
+    const capacities = [2, 8, 8, 2];
+    const shellCounts = [];
+    let rem = Z;
+    for (const cap of capacities) {
+      if (rem <= 0) break;
+      const count = Math.min(rem, cap);
+      shellCounts.push(count);
+      rem -= count;
+    }
+    document.getElementById('shell-config').textContent = shellCounts.join(', ');
+
+    shellCounts.forEach((count, shellIdx) => {
+      const radius = 48 + shellIdx * 32;
+      
+      // Skalets bana
+      shellsLayer.appendChild(createSvgEl('circle', {
+        cx: 0, cy: 0, r: radius,
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-opacity': '0.25',
+        'stroke-dasharray': '4 3'
+      }));
+
+      // Elektroner i skalet
+      const group = createSvgEl('g', {
+        class: 'electron-orbit',
+        style: `animation-duration: ${12 + shellIdx * 6}s;`
+      });
+
+      for (let i = 0; i < count; i++) {
+        const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+        group.appendChild(createSvgEl('circle', {
+          cx: radius * Math.cos(angle),
+          cy: radius * Math.sin(angle),
+          r: 4,
+          fill: '#3b82f6'
+        }));
+      }
+      shellsLayer.appendChild(group);
+    });
+  }
+
+  slider.addEventListener('input', (e) => renderAtom(Number(e.target.value)));
+  renderAtom(1);
+</script>
+
+<style>
+  .atom-widget {
+    border: 1px solid var(--sl-color-gray-5, #cbd5e1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--sl-color-bg-nav, #f8fafc);
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+  }
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-around;
+    gap: 1.5rem;
+  }
+  .info-card {
+    min-width: 210px;
+  }
+  .nuclide-notation {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: serif;
+    margin-bottom: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    background: var(--sl-color-gray-6, #e2e8f0);
+  }
+  .nuclide-notation .numbers {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    font-size: 0.95rem;
+    line-height: 1.1;
+  }
+  .nuclide-notation .symbol {
+    font-size: 2.2rem;
+    font-weight: bold;
+    line-height: 1;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem 0;
+    font-size: 0.95rem;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .proton { background: #ef4444; }
+  .neutron { background: #94a3b8; }
+  .electron { background: #3b82f6; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  :global(.electron-orbit) {
+    animation: spin linear infinite;
+  }
+</style>

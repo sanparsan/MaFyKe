@@ -1,0 +1,365 @@
+---
+import "katex/dist/katex.min.css";
+---
+
+<div class="orbital-widget">
+  <div class="toolbar">
+    <div class="btn-group" id="orbital-buttons-3d">
+      <button id="btn-3d-1s" data-orb="1s" class="active"></button>
+      <button id="btn-3d-2s" data-orb="2s"></button>
+      <button id="btn-3d-2pz" data-orb="2pz"></button>
+      <button id="btn-3d-2px" data-orb="2px"></button>
+      <button id="btn-3d-3dz2" data-orb="3dz2"></button>
+      <button id="btn-3d-3dxz" data-orb="3dxz"></button>
+      <button id="btn-3d-3dx2y2" data-orb="3dx2y2"></button>
+    </div>
+    <button id="resample-btn-3d" class="secondary">Slumpa ny mätning</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <div id="orbital-3d-stage" class="stage-3d" aria-label="3D-visualisering av väteorbital"></div>
+    <p class="hint">Dra för att rotera · Scrolla för att zooma</p>
+    <p id="orbital-desc-3d" class="caption"></p>
+  </div>
+</div>
+
+<script>
+  import * as THREE from "three";
+  import katex from "katex";
+
+  const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+
+  document.getElementById("btn-3d-1s")!.innerHTML = tex("1s\\,(n=1,\\,l=0,\\,m=0)");
+  document.getElementById("btn-3d-2s")!.innerHTML = tex("2s\\,(n=2,\\,l=0,\\,m=0)");
+  document.getElementById("btn-3d-2pz")!.innerHTML = tex("2p_z\\,(n=2,\\,l=1,\\,m=0)");
+  document.getElementById("btn-3d-2px")!.innerHTML = tex("2p_x\\,(n=2,\\,l=1,\\,m=\\pm 1)");
+  document.getElementById("btn-3d-3dz2")!.innerHTML = tex("3d_{z^2}\\,(n=3,\\,l=2,\\,m=0)");
+  document.getElementById("btn-3d-3dxz")!.innerHTML = tex("3d_{xz}\\,(n=3,\\,l=2,\\,m=\\pm 1)");
+  document.getElementById("btn-3d-3dx2y2")!.innerHTML = tex("3d_{x^2-y^2}\\,(n=3,\\,l=2,\\,m=\\pm 2)");
+
+  const stage = document.getElementById("orbital-3d-stage")!;
+  const descEl = document.getElementById("orbital-desc-3d")!;
+  let currentOrbital = "1s";
+
+  interface Orbital3DConfig {
+    range: number;
+    maxP: number;
+    desc: string;
+    eval: (x: number, y: number, z: number, r: number) => { prob: number; sign: number };
+  }
+
+  // Analytiska vågfunktioner för väte (i atomära enheter, a0 = 1)
+  // z är polaraxeln (uppåt i vår vy), x och y spänner upp horisontalplanet
+  const ORBITALS: Record<string, Orbital3DConfig> = {
+    "1s": {
+      range: 6,
+      maxP: 1.0,
+      desc: `${tex("1s")}-orbitalen i 3D är sfäriskt symmetrisk kring kärnan (${tex("a_0 = 1")}).`,
+      eval: (_x, _y, _z, r) => {
+        const psi = Math.exp(-r);
+        return { prob: psi * psi, sign: 1 };
+      },
+    },
+    "2s": {
+      range: 14,
+      maxP: 0.08,
+      desc: `${tex("2s")}-orbitalen är klotformad i 3D med ett inre sfäriskt nodskal (vid ${tex("r = 2a_0")}).`,
+      eval: (_x, _y, _z, r) => {
+        const psi = (2 - r) * Math.exp(-r / 2);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "2pz": {
+      range: 14,
+      maxP: 0.56,
+      desc: `${tex("2p_z")}-orbitalen (${tex("m = 0")}) har två lober längs ${tex("z")}-axeln och ett nodplan i ${tex("xy")}-planet.`,
+      eval: (_x, _y, z, r) => {
+        const cosT = z / r;
+        const psi = r * Math.exp(-r / 2) * cosT;
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "2px": {
+      range: 14,
+      maxP: 0.56,
+      desc: `${tex("2p_x")}-orbitalen (${tex("m = \\pm 1")}) har två lober längs ${tex("x")}-axeln och ett nodplan i ${tex("yz")}-planet.`,
+      eval: (x, _y, _z, r) => {
+        const sinTcosP = x / r;
+        const psi = r * Math.exp(-r / 2) * sinTcosP;
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "3dz2": {
+      range: 24,
+      maxP: 96,
+      desc: `${tex("3d_{z^2}")}-orbitalen (${tex("m = 0")}) har lober längs ${tex("z")}-axeln och en ringformad del runt midjan.`,
+      eval: (_x, _y, z, r) => {
+        const cosT = z / r;
+        const psi = r * r * Math.exp(-r / 3) * (3 * cosT * cosT - 1);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "3dxz": {
+      range: 24,
+      maxP: 28,
+      desc: `${tex("3d_{xz}")}-orbitalen (${tex("m = \\pm 1")}) har fyra lober i ${tex("xz")}-planet med nodplan i både ${tex("xy")}- och ${tex("yz")}-planen.`,
+      eval: (x, _y, z, r) => {
+        // r^2 * sin(theta) * cos(theta) * cos(phi) = x * z
+        const psi = (x * z) * Math.exp(-r / 3);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "3dx2y2": {
+      range: 24,
+      maxP: 28,
+      desc: `${tex("3d_{x^2-y^2}")}-orbitalen (${tex("m = \\pm 2")}) har fyra lober längs ${tex("x")}- och ${tex("y")}-axlarna i ${tex("xy")}-planet.`,
+      eval: (x, y, _z, r) => {
+        // r^2 * sin^2(theta) * cos(2*phi) = x^2 - y^2
+        const psi = (x * x - y * y) * Math.exp(-r / 3);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+  };
+
+  // --- Three.js scen ---
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f172a);
+
+  const initialSize = stage.clientWidth || 380;
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(initialSize, initialSize);
+  stage.appendChild(renderer.domElement);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Kärnan i origo
+  const nucleus = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+  );
+  group.add(nucleus);
+
+  // Diskreta koordinataxlar
+  const axisLen = 4.2;
+  const axisMatX = new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.35 });
+  const axisMatY = new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.35 });
+  const axisMatZ = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.35 });
+
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-axisLen, 0, 0), new THREE.Vector3(axisLen, 0, 0)]), axisMatX));
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -axisLen, 0), new THREE.Vector3(0, axisLen, 0)]), axisMatY));
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -axisLen), new THREE.Vector3(0, 0, axisLen)]), axisMatZ));
+
+  // Punktmoln för elektronsannolikhet
+  const numPoints = 18000;
+  const positions = new Float32Array(numPoints * 3);
+  const colors = new Float32Array(numPoints * 3);
+
+  const pointsGeo = new THREE.BufferGeometry();
+  pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  pointsGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+  const pointsMat = new THREE.PointsMaterial({
+    size: 0.075,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+  });
+
+  const cloud = new THREE.Points(pointsGeo, pointsMat);
+  group.add(cloud);
+
+  const posColor = new THREE.Color(0x38bdf8);
+  const negColor = new THREE.Color(0xf472b6);
+
+  function sampleOrbital3D(key: string) {
+    const config = ORBITALS[key];
+    const R = config.range;
+    const viewScale = 3.6 / R;
+
+    let accepted = 0;
+    let safety = 0;
+
+    while (accepted < numPoints && safety < 2000000) {
+      safety++;
+      const x = (Math.random() * 2 - 1) * R;
+      const y = (Math.random() * 2 - 1) * R;
+      const z = (Math.random() * 2 - 1) * R; // polaraxel (uppåt)
+      const r = Math.sqrt(x * x + y * y + z * z);
+      if (r === 0 || r > R) continue;
+
+      const { prob, sign } = config.eval(x, y, z, r);
+
+      if (Math.random() * config.maxP < prob) {
+        const idx = accepted * 3;
+        // Mappa (x, y, z) till Three.js (X, Y_upp, Z)
+        positions[idx] = x * viewScale;
+        positions[idx + 1] = z * viewScale;
+        positions[idx + 2] = y * viewScale;
+
+        const c = sign > 0 ? posColor : negColor;
+        colors[idx] = c.r;
+        colors[idx + 1] = c.g;
+        colors[idx + 2] = c.b;
+
+        accepted++;
+      }
+    }
+
+    for (let i = accepted * 3; i < numPoints * 3; i++) {
+      positions[i] = 0;
+      colors[i] = 0;
+    }
+
+    pointsGeo.attributes.position.needsUpdate = true;
+    pointsGeo.attributes.color.needsUpdate = true;
+    descEl.innerHTML = config.desc;
+  }
+
+  // --- Enkel 3D-rotation & zoom ---
+  let yaw = 0.55;
+  let pitch = 0.35;
+  let distance = 8.5;
+  let isDragging = false;
+  let prevX = 0;
+  let prevY = 0;
+
+  function updateCamera() {
+    camera.position.x = distance * Math.cos(pitch) * Math.sin(yaw);
+    camera.position.y = distance * Math.sin(pitch);
+    camera.position.z = distance * Math.cos(pitch) * Math.cos(yaw);
+    camera.lookAt(0, 0, 0);
+  }
+
+  stage.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    stage.setPointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    prevX = e.clientX;
+    prevY = e.clientY;
+
+    yaw -= dx * 0.008;
+    pitch = Math.max(-Math.PI / 2 + 0.08, Math.min(Math.PI / 2 - 0.08, pitch + dy * 0.008));
+    updateCamera();
+  });
+
+  stage.addEventListener("pointerup", (e) => {
+    isDragging = false;
+    stage.releasePointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      distance = Math.max(4, Math.min(18, distance + e.deltaY * 0.006));
+      updateCamera();
+    },
+    { passive: false }
+  );
+
+  document.querySelectorAll<HTMLButtonElement>("#orbital-buttons-3d button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelector("#orbital-buttons-3d .active")?.classList.remove("active");
+      btn.classList.add("active");
+      currentOrbital = btn.dataset.orb || "1s";
+      sampleOrbital3D(currentOrbital);
+    });
+  });
+
+  document.getElementById("resample-btn-3d")!.addEventListener("click", () => {
+    sampleOrbital3D(currentOrbital);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  updateCamera();
+  sampleOrbital3D(currentOrbital);
+  animate();
+</script>
+
+<style>
+  .orbital-widget {
+    border: 1px solid var(--sl-color-gray-5, #cbd5e1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--sl-color-bg-nav, #f8fafc);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  #orbital-buttons-3d button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    padding: 0 0.75rem;
+    margin: 0;
+    border-radius: 6px;
+    border: 1px solid var(--sl-color-gray-4, #94a3b8);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  #orbital-buttons-3d button.active {
+    background: #0284c7;
+    color: white;
+    border-color: #0284c7;
+  }
+  .canvas-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stage-3d {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .stage-3d:active {
+    cursor: grabbing;
+  }
+  .hint {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-size: 0.78rem;
+    opacity: 0.7;
+  }
+  .caption {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 48ch;
+  }
+</style>
