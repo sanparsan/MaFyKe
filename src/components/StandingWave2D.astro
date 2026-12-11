@@ -1,0 +1,220 @@
+---
+import "katex/dist/katex.min.css";
+---
+
+<div class="orbital-widget">
+  <div class="toolbar">
+    <div class="btn-group" id="wave-buttons-2d">
+      <button id="btn-w2d-1" data-n="1" class="active"></button>
+      <button id="btn-w2d-2" data-n="2"></button>
+      <button id="btn-w2d-3" data-n="3"></button>
+      <button id="btn-w2d-4" data-n="4"></button>
+    </div>
+    <button id="toggle-anim-btn-2d" class="secondary">Pausa</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="wave-canvas-2d" width="420" height="240"></canvas>
+    <p id="wave-desc-2d" class="caption"></p>
+  </div>
+</div>
+
+<script>
+  import katex from "katex";
+
+  const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+
+  document.getElementById("btn-w2d-1")!.innerHTML = tex("n=1");
+  document.getElementById("btn-w2d-2")!.innerHTML = tex("n=2");
+  document.getElementById("btn-w2d-3")!.innerHTML = tex("n=3");
+  document.getElementById("btn-w2d-4")!.innerHTML = tex("n=4");
+
+  const canvas = document.getElementById("wave-canvas-2d") as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  const descEl = document.getElementById("wave-desc-2d")!;
+  const toggleBtn = document.getElementById("toggle-anim-btn-2d")!;
+
+  let currentN = 1;
+  let paused = false;
+  let phase = 0;
+
+  const WAVE_INFO_2D: Record<number, string> = {
+    1: `Grundtillståndet (${tex("n=1")}) har noder bara vid lådans väggar (${tex("x=0")} och ${tex("x=L")}) och noll inre noder.`,
+    2: `Tillståndet ${tex("n=2")} har en nod i mitten (${tex("x=L/2")}) där vågfunktionen ${tex("\\psi_2(x)")} byter tecken.`,
+    3: `Tillståndet ${tex("n=3")} har ${tex("n-1=2")} inre noder och tre bukar med motsatt fas mellan intilliggande bukar.`,
+    4: `Tillståndet ${tex("n=4")} har ${tex("n-1=3")} inre noder – högre kvanttal ${tex("n")} ger fler noder och högre energi.`,
+  };
+
+  function setMode(n: number) {
+    currentN = n;
+    descEl.innerHTML = WAVE_INFO_2D[n];
+  }
+
+  function drawFrame(n: number, tPhase: number) {
+    const W = canvas.width;
+    const H = canvas.height;
+    const padX = 28;
+    const spanW = W - 2 * padX;
+    const midY = H * 0.52;
+    const amp = H * 0.32;
+    const cosWt = Math.cos(tPhase);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, W, H);
+
+    // Lådans väggar (oändlig potentialbarriär vid x = 0 och x = L)
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX, 20);
+    ctx.lineTo(padX, H - 20);
+    ctx.moveTo(padX + spanW, 20);
+    ctx.lineTo(padX + spanW, H - 20);
+    ctx.stroke();
+
+    // Jämviktslinje (x-axeln)
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, midY);
+    ctx.lineTo(padX + spanW, midY);
+    ctx.stroke();
+
+    // Kuvert (+/- sin(n*pi*u)) som visar maxutslaget
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    for (const signEnv of [1, -1]) {
+      ctx.beginPath();
+      const steps = 200;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const px = padX + u * spanW;
+        const py = midY - signEnv * Math.abs(Math.sin(n * Math.PI * u)) * amp;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Svängande sträng / vågfunktion segmentvis färgad efter tecken
+    const steps = 300;
+    for (let i = 0; i < steps; i++) {
+      const u0 = i / steps;
+      const u1 = (i + 1) / steps;
+      const uMid = 0.5 * (u0 + u1);
+
+      const y0 = midY - Math.sin(n * Math.PI * u0) * cosWt * amp;
+      const y1 = midY - Math.sin(n * Math.PI * u1) * cosWt * amp;
+      const valMid = Math.sin(n * Math.PI * uMid) * cosWt;
+
+      ctx.strokeStyle = valMid >= 0 ? "#38bdf8" : "#f472b6";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(padX + u0 * spanW, y0);
+      ctx.lineTo(padX + u1 * spanW, y1);
+      ctx.stroke();
+    }
+
+    // Nodpunkter (ändpunkter + inre noder)
+    for (let k = 0; k <= n; k++) {
+      const u = k / n;
+      const nx = padX + u * spanW;
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(nx, midY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("#wave-buttons-2d button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelector("#wave-buttons-2d .active")?.classList.remove("active");
+      btn.classList.add("active");
+      setMode(Number(btn.dataset.n) || 1);
+      drawFrame(currentN, phase);
+    });
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    paused = !paused;
+    toggleBtn.textContent = paused ? "Fortsätt" : "Pausa";
+  });
+
+  let lastTime = performance.now();
+  function animate(now: number) {
+    requestAnimationFrame(animate);
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (!paused) {
+      phase += dt * 3.2;
+    }
+    drawFrame(currentN, phase);
+  }
+
+  setMode(currentN);
+  requestAnimationFrame(animate);
+</script>
+
+<style>
+  .orbital-widget {
+    border: 1px solid var(--sl-color-gray-5, #cbd5e1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--sl-color-bg-nav, #f8fafc);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  #wave-buttons-2d button,
+  #toggle-anim-btn-2d {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    padding: 0 0.75rem;
+    margin: 0;
+    border-radius: 6px;
+    border: 1px solid var(--sl-color-gray-4, #94a3b8);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  #wave-buttons-2d button.active {
+    background: #0284c7;
+    color: white;
+    border-color: #0284c7;
+  }
+  .canvas-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas {
+    border-radius: 8px;
+    max-width: 100%;
+    height: auto;
+  }
+  .caption {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 48ch;
+  }
+</style>

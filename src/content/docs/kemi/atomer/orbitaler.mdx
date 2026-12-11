@@ -4,8 +4,9 @@ description: Elektronorbitaler och deras egenskaper. Väteatomen som exempel.
 sidebar:
    order: 40
    hidden: false
-# forkunskaper:
-   #- /matematik/omrade/lektion/
+   forkunskaper:
+   - /matematik/funktioner/trigonometriska-funktioner/
+   - /kemi/atomer/skalmodellen/
 ---
 
 import YouTube from '../../../../components/YouTube.astro';
@@ -15,6 +16,10 @@ import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
 import HydrogenOrbitals from '../../../../components/HydrogenOrbitals.astro';
 import HydrogenOrbitals3D from '../../../../components/HydrogenOrbitals3D.astro';
+import StandingWave3D from '../../../../components/StandingWave3D.astro';
+import StandingWave2D from '../../../../components/StandingWave2D.astro';
+
+Denna sida kan studeras av alla. Man kan hoppa över matematiken och läsa texten och titta på animeringarna. Har man läst differentialekvationer (och helst flervariabelanalys) kan man ta till sig matematiken också. Tanken är inte att drunka i matte utan att förstå begreppet orbitaler och varför de ligger till grund för all atomfysik och kemi och därmed all materia.
 
 ## Skalmodellen
 Skalmodellen är en förenklad modell av atomen som beskriver elektronerna som cirkulerande partiklar i bestämda banor runt atomkärnan, likt ett mikroskopiskt planetsystem. Elektronerna behövder då rotera runt atomkärnan för att inte falla in i kärnan av ren elektrisk attraktionskraft (Coulombkraft, negativa elektroner och positiva protoner attraherar varandra). Med en viss rotationshastighet på ett visst avstånd från kärnan balanseras attraktionskraften med "centrifugalkraften" och elektronen håller sig i sin bana, likt jorden runt solen. Skillnaden är bara att jordens rotation kring solen balanserar den attraktiva gravitationskraften istället för Coulombkraften. På atomnivå är gravitationkraften helt försumbar jämfört med Coulombkraften. 
@@ -27,7 +32,9 @@ I verkligheten beter sig elektronerna mer som vågor än partiklar, och de kan i
 $$
 \hat{H}\psi = E\psi
 $$
-där $\hat{H}$ är Hamiltonoperatorn, $\psi$ är vågfunktionen och $E$ är energin. Detta är partiell differentialekvation som ligger till grund för kvantmekaniken (och därmed i princip all kemi). $\hat{H}$ innehåller partiella andraderivator och en potentialterm som hanterar Coulombattraktionen. Utskriven för 3D för väteatomenser Schrödingerekvationen ut såhär:
+där $\hat{H}$ är Hamiltonoperatorn, $\psi$ är vågfunktionen och $E$ är energin. Detta är partiell differentialekvation som ligger till grund för kvantmekaniken (och därmed i princip all kemi). $\hat{H}$ innehåller partiella andraderivator och en potentialterm som hanterar Coulombattraktionen. 
+
+Utskriven för 3D för väteatomenser Schrödingerekvationen ut såhär:
 
 $$
 \left[ -\frac{\hbar^2}{2\mu} \left( \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} + \frac{\partial^2}{\partial z^2} \right) - \frac{e^2}{4\pi\varepsilon_0 \sqrt{x^2 + y^2 + z^2}} \right] \psi(x,y,z) = E \psi(x,y,z)
@@ -41,8 +48,6 @@ $$
 \nabla^2 \psi = -\frac{2\mu}{\hbar^2} \left(V-E \right) \psi
 $$
 där $V$ är potentialen som beskriver Coulombattraktionen mellan elektronen och protonen i kärnan.
-
-Det ser komplicerat ut men efter en kurs i flervariabelanalys är den helt begriplig. 
 
 Orbitalerna är alltså matematiska funktioner, $\psi$ som beskriver elektronens egenskaper. I 3D kan orbitalerna visualiseras som "elektronmoln" som visar var elektronen sannolikt befinner sig.
 
@@ -61,7 +66,9 @@ Dessa tre kvanttal tillsammans bestämmer elektronens tillstånd och därmed vil
 
 Huvudkvanttalet $n$ bestämmer "huvudkskalet". Dessa skal kallas ibland k-skal, l-skal, m-skal osv, vilket kan vara förvirrande. k-skalet betyder $n=1$, m-skalet betyder $n=2$, osv. Detta är alltså de "vanliga elektronskalen" eller "huvudskalen".
 
-Man kan säga att kvanttalen $\bm{l}$ och $\bm{m}$ är "underskal" till "huvudskalen". Det finns allstå flera "skal" inom varje vanligt elektronskal, vilket i princip motsvarar olika tillstånd hos atomen inom samma "huvudskal". Det finns även ett fjärde kvanttal, **spinnkvanttalet**, som beskriver elektronens spinn, men det går vi inte in på just nu.
+Man kan säga att kvanttalen $\bm{l}$ och $\bm{m}$ är "underskal" till "huvudskalen". Det finns allstå flera "skal" inom varje vanligt elektronskal, vilket i princip motsvarar olika tillstånd hos atomen inom samma "huvudskal". 
+
+Det finns även ett fjärde kvanttal, **spinnkvanttalet**, ${s}$, som beskriver elektronens spinn, men det går vi inte in på just nu. (Lägger vi till spinnkvanttalet får vi en fullständig beskrivning av elektronens tillstånd och kan då i princip härleda hela periodiska systemets struktur utifrån Schrödingerekvationen.) 
 
 Orbitalerna kallas **s, p, d och f-orbitaler** beroende på deras form, som bestäms av bikvanttalet $l$, där $l=0$ motsvarar s-orbitaler, $l=1$ motsvarar p-orbitaler, $l=2$ motsvarar d-orbitaler och $l=3$ motsvarar f-orbitaler.
 
@@ -79,9 +86,49 @@ I botten återfinns vågor, dvs sinus- och cosinusfunktioner. Det är kanske int
 
 **Vågor är grunden till i princip allt, så slarva inte med cosinus och sinus!** 😊
 
+#### Analogi med stående vågor på en sträng
+Man kan tänka sig att elektronen i en atom är som en stående våg på en sträng. Animeringarna nedan visar en stående vågor på en sträng. Vågorna på strängen är begränsade av ändpunkterna, vilket gör att endast vissa våglängder kan existera (resonans, stående vågor). På samma sätt är elektronen i en atom begränsad av atomkärnan och kan därför bara befinna sig i vissa tillåtna energitillstånd, vilket motsvarar de olika orbitalerna. Den första är i en dimension, som motsvarar en vanlig stående våg på en sträng. Schrödingerekvationen i 1D kan vi lösa med gymnasiematematik:
+
+För en partikel med massa $m$ som är instängd i ett endimensionellt område av längd $L$ beskrivs omgivningen potentialen:
+
+$$
+V(x) = \begin{cases} 0, & 0 < x < L \\ \infty, & x \le 0 \text{ eller } x \ge L \end{cases}
+$$
+
+Inuti lådan ($0 < x < L$) påverkas partikeln inte av någon kraft (potentialtermen $V(x) = 0$), medan de oändligt höga potentialväggarna vid $x = 0$ och $x = L$ hindrar den från att lämna området och tvingar vågfunktionen att bli noll vid kanterna vilket ger oss randvillkoren: $\psi_n(0) = \psi_n(L) = 0$.
+
+Den tidsoberoende Schrödingerekvationen i området $0 < x < L$ kan då skrivas som:
+
+$$
+\frac{d^2\psi_n(x)}{dx^2} = -\frac{2m}{\hbar^2}\,E_n\,\psi_n(x), \qquad \psi_n(0) = \psi_n(L) = 0
+$$
+
+Titta på ekvationen! Vad för funktion får vi tillbaka med en negativ konstant framför om vi derivear den två gånger? **En sinusfunktion! **
+
+Normeringsvillkoret $\int_0^L |\psi_n(x)|^2\,dx = 1$ säger att sannolikheten att hitta partikeln någonstans i området är 1. Tillsammans med randvillkoren får vi de normerade vågfunktionerna för $n = 1, 2, 3, \dots$:
+
+$$
+\psi_n(x) = \sqrt{\frac{2}{L}}\sin\!\left(\frac{n\pi x}{L}\right)
+$$
+
+Lösningen är en allstå vanlig sinusfunktion! Insättning i Schrödingerekvationen ger de tillåtna energinivåerna:
+
+$$
+E_n = \frac{n^2 \pi^2 \hbar^2}{2mL^2} = n^2 E_1, \qquad E_1 = \frac{\pi^2 \hbar^2}{2mL^2}
+$$
+
+Detta är tillämpbart för enkla raka konjugerade molekyler, där molekylens längd motsvarar strängens längd $L$. Det brukar kallas "partikeln i lådan". Man kan med denna modell förklara emissionslinjer och absorptionsspektrum för enkla raka molekyler.
+
+
+<StandingWave2D />
+<br/>
+ Animeringen nedanär i två dimensioner, som motsvarar en stående våg på ett membran (som ett trumskinn). 
+
+<StandingWave3D />
+
 #### Kärnan har också kvanttal
 Ännu konstigare blir det när man för in kvanttal även för atomkärnan. Det blir alltså "vågor på vågor på vågor" som beskriver atomkärnan, elektronen och molekylen. På denna nivå går det inte särskilja mellan fysik och kemi, utan det är samma fysikaliska lagar som styr allt. 
 
-Kärnspinn och kärnmagnetism är exempel på fenomen som påverkar kemiska reaktioner och molekylers egenskaper, och som kan utnyttjas inom bland annat medicinsk bilddiagnostik (t.ex. magnetresonanstomografi, MRI) som förklaras i fysikavsnittet Medicinsk fysik och i kemiavsnittet om NMR.
+Kärnspinn och kärnmagnetism är exempel på fenomen som påverkar kemiska reaktioner och molekylers egenskaper, och som kan utnyttjas inom bland annat medicinsk bilddiagnostik (t.ex. magnetresonanstomografi, MRI) som förklaras i fysikavsnittet Medicinsk fysik. Den inom kemi analytiska metoden NMR är ett annat exempel och det finns flera exempel inom metoder för materialanalys.
 
 

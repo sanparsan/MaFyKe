@@ -1,0 +1,389 @@
+---
+import "katex/dist/katex.min.css";
+---
+
+<div class="orbital-widget">
+  <div class="toolbar">
+    <div class="btn-group" id="wave-buttons-3d">
+      <button id="btn-w-01" data-mode="0_1" class="active"></button>
+      <button id="btn-w-02" data-mode="0_2"></button>
+      <button id="btn-w-11" data-mode="1_1"></button>
+      <button id="btn-w-21" data-mode="2_1"></button>
+      <button id="btn-w-31" data-mode="3_1"></button>
+      <button id="btn-w-32" data-mode="3_2"></button>
+    </div>
+    <button id="toggle-anim-btn-3d" class="secondary">Pausa</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <div id="wave-3d-stage" class="stage-3d" aria-label="3D-visualisering av stående vågor på ett cirkulärt membran"></div>
+    <p class="hint">Dra för att rotera · Scrolla för att zooma</p>
+    <p id="wave-desc-3d" class="caption"></p>
+  </div>
+</div>
+
+<script>
+  import * as THREE from "three";
+  import katex from "katex";
+
+  const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+
+  document.getElementById("btn-w-01")!.innerHTML = tex("m=0,\\,n=1");
+  document.getElementById("btn-w-02")!.innerHTML = tex("m=0,\\,n=2");
+  document.getElementById("btn-w-11")!.innerHTML = tex("m=1,\\,n=1");
+  document.getElementById("btn-w-21")!.innerHTML = tex("m=2,\\,n=1");
+  document.getElementById("btn-w-31")!.innerHTML = tex("m=3,\\,n=1");
+  document.getElementById("btn-w-32")!.innerHTML = tex("m=3,\\,n=2");
+
+  const stage = document.getElementById("wave-3d-stage")!;
+  const descEl = document.getElementById("wave-desc-3d")!;
+  const toggleBtn = document.getElementById("toggle-anim-btn-3d")!;
+
+  function factorial(n: number): number {
+    let res = 1;
+    for (let i = 2; i <= n; i++) res *= i;
+    return res;
+  }
+
+  // Bessel J_m(x) via serieutveckling
+  function besselJ(m: number, x: number): number {
+    let sum = 0;
+    const halfX = 0.5 * x;
+    let term = Math.pow(halfX, m) / factorial(m);
+    for (let k = 0; k < 28; k++) {
+      if (k > 0) {
+        term *= (-0.25 * x * x) / (k * (m + k));
+      }
+      sum += term;
+      if (Math.abs(term) < 1e-11) break;
+    }
+    return sum;
+  }
+
+  interface DrumMode {
+    m: number;
+    n: number;
+    alpha: number;
+    gain: number;
+    desc: string;
+  }
+
+  const MODES: Record<string, DrumMode> = {
+    "0_1": {
+      m: 0,
+      n: 1,
+      alpha: 2.4048,
+      gain: 2.2,
+      desc: `Läget ${tex("m=0,\\,n=1")} är cirkulärt symmetriskt med bara kantnoden – som en ${tex("1s")}-orbital utan inre noder.`,
+    },
+    "0_2": {
+      m: 0,
+      n: 2,
+      alpha: 5.5201,
+      gain: 2.8,
+      desc: `Läget ${tex("m=0,\\,n=2")} har en radiell nodcirkel inuti membranet – motsvarar radiella noder som i ${tex("2s")}.`,
+    },
+    "1_1": {
+      m: 1,
+      n: 1,
+      alpha: 3.8317,
+      gain: 2.4,
+      desc: `Läget ${tex("m=1,\\,n=1")} har en nodlinje genom centrum med motsatt fas på var sida – analogt med ett nodplan i ${tex("p")}-orbitaler.`,
+    },
+    "2_1": {
+      m: 2,
+      n: 1,
+      alpha: 5.1356,
+      gain: 2.6,
+      desc: `Läget ${tex("m=2,\\,n=1")} har två korsande nodlinjer (fyra sektorer) – likt klöverbladsformen i ${tex("d")}-orbitaler.`,
+    },
+    "3_1": {
+      m: 3,
+      n: 1,
+      alpha: 6.3802,
+      gain: 3.1,
+      desc: `Läget ${tex("m=3,\\,n=1")} har tre nodlinjer genom centrum (sex sektorer) – motsvarar ${tex("l=3")} (${tex("f")}-orbitalernas vinkelnodmönster).`,
+    },
+    "3_2": {
+      m: 3,
+      n: 2,
+      alpha: 9.761,
+      gain: 3.8,
+      desc: `Läget ${tex("m=3,\\,n=2")} kombinerar tre nodlinjer med en radiell nodcirkel – tydlig analogi till mer sammansatta ${tex("f")}-lägen med både vinkel- och radiella noder.`,
+    },
+  };
+
+  let currentKey = "0_1";
+  let paused = false;
+  let phase = 0;
+
+  // --- Three.js scen ---
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f172a);
+
+  const initialSize = stage.clientWidth || 380;
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(initialSize, initialSize);
+  stage.appendChild(renderer.domElement);
+
+  const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+  dirLight.position.set(4, 7, 5);
+  scene.add(ambient, dirLight);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const radius = 3.2;
+  const ampScale = 1.05;
+  const radialSegs = 64;
+  const angularSegs = 120;
+
+  const vertexCount = (radialSegs + 1) * (angularSegs + 1);
+  const positions = new Float32Array(vertexCount * 3);
+  const colors = new Float32Array(vertexCount * 3);
+  const baseXZ: { x: number; z: number; u: number; theta: number }[] = [];
+
+  for (let ir = 0; ir <= radialSegs; ir++) {
+    const u = ir / radialSegs;
+    const r = u * radius;
+    for (let ia = 0; ia <= angularSegs; ia++) {
+      const theta = (ia / angularSegs) * Math.PI * 2;
+      const x = r * Math.cos(theta);
+      const z = r * Math.sin(theta);
+      baseXZ.push({ x, z, u, theta });
+
+      const idx = (ir * (angularSegs + 1) + ia) * 3;
+      positions[idx] = x;
+      positions[idx + 1] = 0;
+      positions[idx + 2] = z;
+    }
+  }
+
+  const indices: number[] = [];
+  for (let ir = 0; ir < radialSegs; ir++) {
+    for (let ia = 0; ia < angularSegs; ia++) {
+      const a = ir * (angularSegs + 1) + ia;
+      const b = (ir + 1) * (angularSegs + 1) + ia;
+      const c = (ir + 1) * (angularSegs + 1) + (ia + 1);
+      const d = ir * (angularSegs + 1) + (ia + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const membraneGeo = new THREE.BufferGeometry();
+  membraneGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  membraneGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  membraneGeo.setIndex(indices);
+
+  const membraneMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.45,
+    metalness: 0.05,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.9,
+  });
+
+  const membraneMesh = new THREE.Mesh(membraneGeo, membraneMat);
+  group.add(membraneMesh);
+
+  const rimPts: THREE.Vector3[] = [];
+  for (let ia = 0; ia <= angularSegs; ia++) {
+    const theta = (ia / angularSegs) * Math.PI * 2;
+    rimPts.push(new THREE.Vector3(radius * Math.cos(theta), 0, radius * Math.sin(theta)));
+  }
+  const rimLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(rimPts),
+    new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.55 })
+  );
+  group.add(rimLine);
+
+  const posColor = new THREE.Color(0x38bdf8);
+  const negColor = new THREE.Color(0xf472b6);
+
+  function updateMembrane(key: string, tPhase: number) {
+    const mode = MODES[key];
+    const cosWt = Math.cos(tPhase);
+
+    for (let i = 0; i < baseXZ.length; i++) {
+      const { x, z, u, theta } = baseXZ[i];
+      const spatial = besselJ(mode.m, mode.alpha * u) * Math.cos(mode.m * theta);
+      const y = spatial * cosWt * ampScale * mode.gain;
+
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      const c = y >= 0 ? posColor : negColor;
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+    }
+
+    membraneGeo.attributes.position.needsUpdate = true;
+    membraneGeo.attributes.color.needsUpdate = true;
+    membraneGeo.computeVertexNormals();
+  }
+
+  function setMode(key: string) {
+    currentKey = key;
+    updateMembrane(currentKey, phase);
+    descEl.innerHTML = MODES[key].desc;
+  }
+
+  // --- Rotation & zoom ---
+  let yaw = 0.65;
+  let pitch = 0.55;
+  let distance = 7.4;
+  let isDragging = false;
+  let prevX = 0;
+  let prevY = 0;
+
+  function updateCamera() {
+    camera.position.x = distance * Math.cos(pitch) * Math.sin(yaw);
+    camera.position.y = distance * Math.sin(pitch);
+    camera.position.z = distance * Math.cos(pitch) * Math.cos(yaw);
+    camera.lookAt(0, 0, 0);
+  }
+
+  stage.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    stage.setPointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    prevX = e.clientX;
+    prevY = e.clientY;
+
+    yaw -= dx * 0.008;
+    pitch = Math.max(-Math.PI / 2 + 0.08, Math.min(Math.PI / 2 - 0.08, pitch + dy * 0.008));
+    updateCamera();
+  });
+
+  stage.addEventListener("pointerup", (e) => {
+    isDragging = false;
+    stage.releasePointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      distance = Math.max(4.2, Math.min(15, distance + e.deltaY * 0.006));
+      updateCamera();
+    },
+    { passive: false }
+  );
+
+  document.querySelectorAll<HTMLButtonElement>("#wave-buttons-3d button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelector("#wave-buttons-3d .active")?.classList.remove("active");
+      btn.classList.add("active");
+      setMode(btn.dataset.mode || "0_1");
+    });
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    paused = !paused;
+    toggleBtn.textContent = paused ? "Fortsätt" : "Pausa";
+  });
+
+  let lastTime = performance.now();
+  function animate(now: number) {
+    requestAnimationFrame(animate);
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (!paused) {
+      phase += dt * 3.0;
+      updateMembrane(currentKey, phase);
+    }
+    renderer.render(scene, camera);
+  }
+
+  updateCamera();
+  setMode(currentKey);
+  requestAnimationFrame(animate);
+</script>
+
+<style>
+  .orbital-widget {
+    border: 1px solid var(--sl-color-gray-5, #cbd5e1);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+    background: var(--sl-color-bg-nav, #f8fafc);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  #wave-buttons-3d button,
+  #toggle-anim-btn-3d {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    padding: 0 0.75rem;
+    margin: 0;
+    border-radius: 6px;
+    border: 1px solid var(--sl-color-gray-4, #94a3b8);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  #wave-buttons-3d button.active {
+    background: #0284c7;
+    color: white;
+    border-color: #0284c7;
+  }
+  .canvas-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stage-3d {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .stage-3d:active {
+    cursor: grabbing;
+  }
+  .hint {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-size: 0.78rem;
+    opacity: 0.7;
+  }
+  .caption {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 48ch;
+  }
+</style>

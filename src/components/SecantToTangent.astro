@@ -1,0 +1,421 @@
+---
+// src/components/SecantToTangent.astro
+const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<figure class="st-widget" id={uid}>
+  <svg viewBox="0 0 600 375" class="st-svg" role="img" aria-label="Läge-tid-diagram med sekant och tangent">
+    <defs>
+      <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#ffffff" />
+      </marker>
+    </defs>
+
+    <g class="grid"></g>
+
+    <!-- Tydliga vita axlar med pilspetsar -->
+    <line class="x-axis" stroke="#ffffff" stroke-width="2" marker-end={`url(#${uid}-arrow)`} />
+    <line class="y-axis" stroke="#ffffff" stroke-width="2" marker-end={`url(#${uid}-arrow)`} />
+    <g class="axis-ticks"></g>
+    <g class="axis-labels"></g>
+
+    <!-- Lodrät hjälplinje ner till t = 2 -->
+    <line class="t0-guide" stroke="#ffffff" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.6" />
+
+    <!-- Kurvan s(t) -->
+    <path class="curve" fill="none" stroke="#60a5fa" stroke-width="3" />
+
+    <!-- Tangent i t = 2 -->
+    <line class="tangent-line" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6 4" />
+
+    <!-- Andra punkten på tangenten: (4; 8) med etikett snett till vänster -->
+    <circle class="pt-tan-b" r="4.2" fill="#34d399" />
+    <text class="label-tan-b tex-svg" fill="#34d399" font-size="11.5" text-anchor="end">(4, 8)</text>
+
+    <!-- Sekant mellan (2; 2) och den gula punkten -->
+    <line class="secant-line" stroke="#fbbf24" stroke-width="2.5" />
+
+    <!-- Lutningstriangel (Delta t och Delta s) -->
+    <polyline class="delta-triangle" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" />
+    <text class="label-dt tex-svg" fill="#fbbf24" font-size="11.5" text-anchor="middle">Δt = 1,50 s</text>
+    <text class="label-ds tex-svg" fill="#fbbf24" font-size="11.5" text-anchor="start">Δs = 8,63 m</text>
+
+    <!-- Tangeringspunkt (2; 2) -->
+    <circle class="pt-0" r="5.5" fill="#34d399" />
+    <text class="label-p0 tex-svg" fill="#f8fafc" font-size="12" font-weight="600">(2, 2)</text>
+
+    <!-- Dragbar gul punkt med koordinat snett ovanför till vänster -->
+    <g class="drag-q" style="cursor: grab;">
+      <circle class="pt-1-halo" r="15" fill="#fbbf24" opacity="0.18" />
+      <circle class="pt-1-hit" r="22" fill="transparent" />
+      <circle class="pt-1" r="6" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5" />
+      <text class="label-p1 tex-svg" fill="#fbbf24" font-size="11.5" text-anchor="end">(2 + Δt, s(2 + Δt))</text>
+    </g>
+  </svg>
+
+  <div class="st-readout">
+    <div class="card secant-card">
+      <div class="card-header">Sekantens lutning = medelhastigheten mellan t = 2 och t = 2+Δt</div>
+      <div class="math-row">
+        <span class="math-var">v<sub>medel</sub></span>
+        <span>=</span>
+        <span class="frac">
+          <span class="num">Δs</span>
+          <span class="den">Δt</span>
+        </span>
+        <span>=</span>
+        <span class="frac">
+          <span class="num">s(2 + Δt) − s(2)</span>
+          <span class="den">Δt</span>
+        </span>
+        <span>=</span>
+        <span class="frac">
+          <span class="num ds-val">8,63</span>
+          <span class="den dt-val">1,50</span>
+        </span>
+        <span>=</span>
+        <strong class="v-avg">5,75</strong>
+        <span>m/s</span>
+      </div>
+    </div>
+
+    <div class="card tangent-card">
+      <div class="card-header">Tangentens lutning = momentanhastigheten vid t = 2 s</div>
+      <div class="math-row">
+        <span class="math-var">v(2)</span>
+        <span>=</span>
+        <span class="frac">
+          <span class="num">8 − 2</span>
+          <span class="den">4 − 2</span>
+        </span>
+        <span>=</span>
+        <strong class="v-inst">3,00</strong>
+        <span>m/s</span>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<script define:vars={{ uid }}>
+  const root = document.getElementById(uid);
+  const svg = root.querySelector("svg");
+  const dragGroup = root.querySelector(".drag-q");
+
+  // s(t) = 0.25 * t^3, fast tangeringspunkt i t = 2 s -> s(2) = 2 m, s'(2) = 3 m/s
+  const s = (t) => 0.25 * t * t * t;
+  const dsdt = (t) => 0.75 * t * t;
+  const t0 = 2.0;
+  let t1 = 3.5; // Startläge för Q (dt = 1.5 s)
+
+  const pad = { left: 55, right: 35, top: 42, bottom: 52 };
+  const W = 600 - pad.left - pad.right;
+  const H = 375 - pad.top - pad.bottom;
+  const tMax = 4.0;
+  const sMax = 16.0;
+
+  const toX = (t) => pad.left + (t / tMax) * W;
+  const toY = (val) => pad.top + H - (val / sMax) * H;
+  const fromX = (x) => ((x - pad.left) / W) * tMax;
+
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+
+  const gridG = svg.querySelector(".grid");
+  const ticksG = svg.querySelector(".axis-ticks");
+  const labelsG = svg.querySelector(".axis-labels");
+  const axisY = toY(0);
+  const axisX = toX(0);
+
+  // Axlar med utrymme upp till pilspetsen
+  svg.querySelector(".x-axis").setAttribute("x1", axisX);
+  svg.querySelector(".x-axis").setAttribute("y1", axisY);
+  svg.querySelector(".x-axis").setAttribute("x2", pad.left + W + 16);
+  svg.querySelector(".x-axis").setAttribute("y2", axisY);
+
+  svg.querySelector(".y-axis").setAttribute("x1", axisX);
+  svg.querySelector(".y-axis").setAttribute("y1", axisY);
+  svg.querySelector(".y-axis").setAttribute("x2", axisX);
+  svg.querySelector(".y-axis").setAttribute("y2", pad.top - 16);
+
+  // Rutnät och graderingar på t-axeln
+  for (let t = 0; t <= tMax; t += 1) {
+    const x = toX(t);
+    gridG.appendChild(el("line", {
+      x1: x, y1: pad.top, x2: x, y2: pad.top + H,
+      stroke: "#334155", "stroke-width": "1", opacity: "0.45"
+    }));
+    ticksG.appendChild(el("line", {
+      x1: x, y1: axisY - 4, x2: x, y2: axisY + 4,
+      stroke: "#ffffff", "stroke-width": "1.8"
+    }));
+    const lbl = el("text", {
+      x, y: axisY + 19, "text-anchor": "middle", "font-size": "12", fill: "#f8fafc"
+    });
+    lbl.textContent = t;
+    labelsG.appendChild(lbl);
+  }
+
+  // Rutnät och alla jämna tal (0, 2, 4, 6, 8, 10, 12, 14, 16) på s-axeln
+  for (let yVal = 0; yVal <= sMax; yVal += 2) {
+    const y = toY(yVal);
+    gridG.appendChild(el("line", {
+      x1: pad.left, y1: y, x2: pad.left + W, y2: y,
+      stroke: "#334155", "stroke-width": "1", opacity: yVal % 4 === 0 ? "0.45" : "0.25"
+    }));
+    ticksG.appendChild(el("line", {
+      x1: axisX - 4, y1: y, x2: axisX + 4, y2: y,
+      stroke: "#ffffff", "stroke-width": "1.8"
+    }));
+    const lbl = el("text", {
+      x: pad.left - 11, y: y + 4, "text-anchor": "end", "font-size": "11.5", fill: "#f8fafc"
+    });
+    lbl.textContent = yVal;
+    labelsG.appendChild(lbl);
+  }
+
+  // Axelrubriker
+  const xTitle = el("text", {
+    x: pad.left + W + 16, y: axisY + 38, "text-anchor": "end",
+    "font-size": "13", "font-weight": "600", fill: "#ffffff"
+  });
+  xTitle.textContent = "Tid t (s)";
+
+  const yTitle = el("text", {
+    x: axisX - 8, y: pad.top - 24, "text-anchor": "start",
+    "font-size": "13", "font-weight": "600", fill: "#ffffff"
+  });
+  yTitle.textContent = "Läge s (m)";
+  labelsG.append(xTitle, yTitle);
+
+  // Kurvan s(t)
+  let d = "";
+  for (let i = 0; i <= 100; i++) {
+    const t = (i / 100) * tMax;
+    d += `${i === 0 ? "M" : "L"} ${toX(t).toFixed(1)} ${toY(s(t)).toFixed(1)} `;
+  }
+  svg.querySelector(".curve").setAttribute("d", d);
+
+  // Tangent i t = 2: y = 2 + 3(t - 2)
+  const kTan = dsdt(t0); // 3.0
+  const s0 = s(t0);      // 2.0
+  const tanY = (t) => s0 + kTan * (t - t0);
+
+  const tanLine = svg.querySelector(".tangent-line");
+  const tTanStart = 4 / 3; // tanY(4/3) = 0
+  const tTanEnd = tMax;
+  tanLine.setAttribute("x1", toX(tTanStart));
+  tanLine.setAttribute("y1", toY(tanY(tTanStart)));
+  tanLine.setAttribute("x2", toX(tTanEnd));
+  tanLine.setAttribute("y2", toY(tanY(tTanEnd)));
+
+  // Andra tangentpunkten i (4; 8) med koordinaten snett till vänster om punkten
+  const xTanB = toX(4);
+  const yTanB = toY(8);
+  svg.querySelector(".pt-tan-b").setAttribute("cx", xTanB);
+  svg.querySelector(".pt-tan-b").setAttribute("cy", yTanB);
+  svg.querySelector(".label-tan-b").setAttribute("x", xTanB - 9);
+  svg.querySelector(".label-tan-b").setAttribute("y", yTanB - 5);
+
+  // Fast tangeringspunkt (2; 2) och lodrät linje ner till 2 på t-axeln
+  const x0 = toX(t0);
+  const y0 = toY(s0);
+
+  svg.querySelector(".pt-0").setAttribute("cx", x0);
+  svg.querySelector(".pt-0").setAttribute("cy", y0);
+  svg.querySelector(".label-p0").setAttribute("x", x0 - 10);
+  svg.querySelector(".label-p0").setAttribute("y", y0 - 8);
+  svg.querySelector(".label-p0").setAttribute("text-anchor", "end");
+
+  svg.querySelector(".t0-guide").setAttribute("x1", x0);
+  svg.querySelector(".t0-guide").setAttribute("y1", y0);
+  svg.querySelector(".t0-guide").setAttribute("x2", x0);
+  svg.querySelector(".t0-guide").setAttribute("y2", axisY);
+
+  const fmt = (n) => n.toFixed(2).replace(".", ",");
+
+  function update() {
+    const dt = t1 - t0;
+    const s1 = s(t1);
+    const ds = s1 - s0;
+    const kSec = ds / dt;
+
+    // Sekantlinje
+    const secLine = svg.querySelector(".secant-line");
+    const tSecStart = Math.max(0, t0 - s0 / kSec);
+    const tSecEnd = Math.min(tMax, t0 + (sMax - s0) / kSec);
+    secLine.setAttribute("x1", toX(tSecStart));
+    secLine.setAttribute("y1", toY(s0 + kSec * (tSecStart - t0)));
+    secLine.setAttribute("x2", toX(tSecEnd));
+    secLine.setAttribute("y2", toY(s0 + kSec * (tSecEnd - t0)));
+
+    // Gul punkt och dess koordinat snett ovanför till vänster
+    const x1 = toX(t1);
+    const y1 = toY(s1);
+    svg.querySelector(".pt-1").setAttribute("cx", x1);
+    svg.querySelector(".pt-1").setAttribute("cy", y1);
+    svg.querySelector(".pt-1-halo").setAttribute("cx", x1);
+    svg.querySelector(".pt-1-halo").setAttribute("cy", y1);
+    svg.querySelector(".pt-1-hit").setAttribute("cx", x1);
+    svg.querySelector(".pt-1-hit").setAttribute("cy", y1);
+
+    const lblQ = svg.querySelector(".label-p1");
+    lblQ.setAttribute("x", x1 - 12);
+    lblQ.setAttribute("y", y1 - 12);
+
+    // Triangel och etiketter för Δt = ... och Δs = ...
+    const tri = svg.querySelector(".delta-triangle");
+    tri.setAttribute("points", `${x0},${y0} ${x1},${y0} ${x1},${y1}`);
+
+    const lblDt = svg.querySelector(".label-dt");
+    lblDt.setAttribute("x", (x0 + x1) / 2);
+    lblDt.setAttribute("y", y0 + 16);
+    lblDt.textContent = `Δt = ${fmt(dt)} s`;
+    lblDt.style.opacity = dt > 0.35 ? "1" : "0";
+
+    const lblDs = svg.querySelector(".label-ds");
+    lblDs.setAttribute("x", x1 + 7);
+    lblDs.setAttribute("y", (y0 + y1) / 2 + 4);
+    lblDs.textContent = `Δs = ${fmt(ds)} m`;
+    lblDs.style.opacity = dt > 0.35 ? "1" : "0";
+
+    // Uppdatera värden i rutan under grafen
+    root.querySelector(".ds-val").textContent = fmt(ds);
+    root.querySelector(".dt-val").textContent = fmt(dt);
+    root.querySelector(".v-avg").textContent = fmt(kSec);
+  }
+
+  let dragging = false;
+
+  function clientToSvgX(clientX) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = 0;
+    return pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+  }
+
+  dragGroup.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    dragGroup.style.cursor = "grabbing";
+    dragGroup.setPointerCapture(e.pointerId);
+  });
+
+  dragGroup.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const svgX = clientToSvgX(e.clientX);
+    let newT1 = fromX(svgX);
+    newT1 = Math.max(t0 + 0.02, Math.min(3.85, newT1));
+    t1 = newT1;
+    update();
+  });
+
+  const stopDrag = () => {
+    dragging = false;
+    dragGroup.style.cursor = "grab";
+  };
+  dragGroup.addEventListener("pointerup", stopDrag);
+  dragGroup.addEventListener("pointercancel", stopDrag);
+
+  update();
+</script>
+
+<style>
+  .st-widget {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    background: #0f172a;
+    color: #f8fafc;
+    user-select: none;
+  }
+
+  .st-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: none;
+  }
+
+  .st-svg text {
+    font-family: system-ui, sans-serif;
+  }
+
+  .st-svg text.tex-svg {
+    font-family: "KaTeX_Main", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-style: italic;
+  }
+
+  .st-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+
+  .card {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #334155;
+    background: rgba(30, 41, 59, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .secant-card { border-left: 4px solid #fbbf24; }
+  .tangent-card { border-left: 4px solid #34d399; }
+
+  .card-header {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+
+  .math-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: "KaTeX_Main", "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 1.05rem;
+    color: #e2e8f0;
+  }
+
+  .math-var {
+    font-style: italic;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.15;
+    padding: 0 0.2rem;
+  }
+
+  .frac .num {
+    border-bottom: 1.5px solid #cbd5e1;
+    padding: 0 0.25rem 0.15rem;
+    text-align: center;
+  }
+
+  .frac .den {
+    padding: 0.15rem 0.25rem 0;
+    text-align: center;
+  }
+
+  .v-avg {
+    color: #fbbf24;
+    font-family: system-ui, sans-serif;
+  }
+
+  .v-inst {
+    color: #34d399;
+    font-family: system-ui, sans-serif;
+  }
+</style>

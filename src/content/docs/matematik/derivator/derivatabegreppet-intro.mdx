@@ -14,5 +14,24 @@ import GeoGebra from '../../../../components/GeoGebra.astro';
 import Desmos from '../../../../components/Desmos.astro';
 import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
+import SecantToTangent from '../../../../components/SecantToTangent.astro';
 
-Sidan är under uppbyggnad...
+## Introduktion
+Först och främst: För att förstå derivatabegreppet bör ni kunna räta linjens ekvation som ett rinnade vatten! Kan man sin räta linje brukar derivata inte vara så svårt. Är ni osäkra på räta linjens ekvation, gå tillbaka och repetera det avsnittet innan ni fortsätter här. 
+
+På denna sida närmar vi oss derivatabegreppet via enkel fysik, en bil som accelererar längs en rak väg.
+
+## Medelhastigheter och momentanhastigheter - Sekanter och tangenter
+Tänk dig att du startar en bil och kör iväg rakt fram längs en spikrak väg. Då förändras ditt läge (din position) med tiden. Detta kan åskådliggöras i ett läge-tid diagram, där man har läget på $y$-axeln och tiden på $x$-axeln. Har du läst någon fysik på gymnasiet har du sett sådana diagram. Eftersom du accelererar från stillastående kommer läget förändras snabbare och snabbare med tiden. Grafen i diagrammet kommer därför att böja sig uppåt. Om vi kallar läget för $s$ och tiden för $t$ kan vi skriva läget som en funktion av tiden, $s(t)$. I fysiken säger man tyvärr ofta att $s$ är sträckan. Det är faktiskt helt fel! Det kommer från formeln:
+
+$$
+s = v \cdot t
+$$
+
+Den har du kanske sett, men den gäller endast om hastigheten är konstant eller om man räknar ut medelhastigheten för en färd mellan två platser och inte bryr sig om att hastigheten förändras längs vägen mellan plaserna. Var försiktiga med den formeln! Den gäller bara ibland!
+
+Vi betecknar **läget** med $s$ och tiden med $t$. Då kan vi skriva läget som en funktion av tiden som $s(t)$. Animeringen nedan tar i detta sammanhang upp begreppet *sekant*, som motsvarar medelhastighet och begreppet *tangent*, som motsvarar momentanhastighet. Dessa begrepp är helt centrala för att förstå vad en derivata är, men eftersom både sekanter och tangenter är räta linjer, som är bekanta sen tidigare, så är vi en bra bit på väg.
+
+
+
+<SecantToTangent />
