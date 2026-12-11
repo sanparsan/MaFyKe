@@ -16,55 +16,72 @@ import ManimVideo from '../../../../components/ManimVideo.astro';
 import HydrogenOrbitals from '../../../../components/HydrogenOrbitals.astro';
 import HydrogenOrbitals3D from '../../../../components/HydrogenOrbitals3D.astro';
 
-Skalmodellen är en förenklad modell av atomen som beskriver elektronerna som cirkulerande partiklar i bestämda banor runt atomkärnan.\
-I verkligheten beter sig elektronerna mer som vågor än partiklar, och de kan inte beskrivas som att de befinner sig i en bestämd bana.
+## Skalmodellen
+Skalmodellen är en förenklad modell av atomen som beskriver elektronerna som cirkulerande partiklar i bestämda banor runt atomkärnan, likt ett mikroskopiskt planetsystem. Elektronerna behövder då rotera runt atomkärnan för att inte falla in i kärnan av ren elektrisk attraktionskraft (Coulombkraft, negativa elektroner och positiva protoner attraherar varandra). Med en viss rotationshastighet på ett visst avstånd från kärnan balanseras attraktionskraften med "centrifugalkraften" och elektronen håller sig i sin bana, likt jorden runt solen. Skillnaden är bara att jordens rotation kring solen balanserar den attraktiva gravitationskraften istället för Coulombkraften. På atomnivå är gravitationkraften helt försumbar jämfört med Coulombkraften. 
 
-För att bättre beskriva elektronerna används istället **orbitaler**, som är områden i rymden där det är *mest sannolikt* att hitta en elektron.\
-Orbitalerna har olika former och energinivåer, och de kan beskrivas med hjälp av kvantmekaniska modeller.
-## Väteatomen och dess orbitaler
-På denna sida kommer vi att titta på väteatomen, som är den enklaste atomen med endast en elektron, och hur några orbitaler ser ut.\
-Då behöver vi definiera tre olika kvanttal som beskriver elektronens tillstånd: **huvudkvanttalet** ($\bm{n}$), **bikvanttalet** ($\bm{l}$) och **magnetkvanttalet** ($\bm{m}$).
+Skalmodellen tar hänsyn till att energinivåerna är kvantiserade, vilket betyder att elektronerna endast kan befinna sig i vissa bestämda banor eller energitillstånd. I skalmodellen är elektronerna ordnade i elektronskal, där varje skal motsvarar en viss tillåten energinivå. Denna modell är enkel och fungerar i många sammanhang tillräckligt bra. Den är dock inte korrekt.
 
-**Huvudkvanttalet,** $\bm{n}$: Beskriver energinivån och storleken på orbitalen. Det kan vara ett heltal från $1$ och uppåt.\
-**Bikvanttalet,** $\bm{l}$: Beskriver orbitalens form och kan vara ett heltal från $0$ till $n-1$.\
-**Magnetkvanttalet,** $\bm{m}$: beskriver orienteringen av orbitalen i rymden och kan vara ett heltal från $-l$ till $+l$. Skrivs ofta som $m_l$.
+## Orbitaler
+I verkligheten beter sig elektronerna mer som vågor än partiklar, och de kan inte beskrivas som att de befinner sig i en bestämd bana. För att bättre beskriva elektronerna används istället vågfunktioner, sk **orbitaler**. Dessa är matematiska funktioner som är lösningar till Schrödingerekvationen: 
+
+$$
+\hat{H}\psi = E\psi
+$$
+där $\hat{H}$ är Hamiltonoperatorn, $\psi$ är vågfunktionen och $E$ är energin. Detta är partiell differentialekvation som ligger till grund för kvantmekaniken (och därmed i princip all kemi). $\hat{H}$ innehåller partiella andraderivator och en potentialterm som hanterar Coulombattraktionen. Utskriven för 3D för väteatomenser Schrödingerekvationen ut såhär:
+
+$$
+\left[ -\frac{\hbar^2}{2\mu} \left( \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} + \frac{\partial^2}{\partial z^2} \right) - \frac{e^2}{4\pi\varepsilon_0 \sqrt{x^2 + y^2 + z^2}} \right] \psi(x,y,z) = E \psi(x,y,z)
+$$
+elller såhär om man vill:
+$$
+\frac{\partial^2 \psi}{\partial x^2} + \frac{\partial^2 \psi}{\partial y^2} + \frac{\partial^2 \psi}{\partial z^2} = -\frac{2\mu}{\hbar^2} \left(\frac{e^2}{4\pi\varepsilon_0 \sqrt{x^2+y^2+z^2}} - E \right) \psi(x,y,z)
+$$
+Det sista uttrycket kan mer allmänt skrivas:
+$$
+\nabla^2 \psi = -\frac{2\mu}{\hbar^2} \left(V-E \right) \psi
+$$
+där $V$ är potentialen som beskriver Coulombattraktionen mellan elektronen och protonen i kärnan.
+
+Det ser komplicerat ut men efter en kurs i flervariabelanalys är den helt begriplig. 
+
+Orbitalerna är alltså matematiska funktioner, $\psi$ som beskriver elektronens egenskaper. I 3D kan orbitalerna visualiseras som "elektronmoln" som visar var elektronen sannolikt befinner sig.
+
+Oftast beskrivs bilder av orbitaler som dessa sannolikhetstätheter (elektronmoln), som alltså beskriver var det är mest sannolikt att hitta en elektron. Sannolikhetstätheten är proportionell mot kvadraten av vågfunktionen, $|\psi|^2$. Därför är det vanligare att visa orbitalerna som sannolikhetstätheter än som vågfunktioner.
+
+### Väteatomens orbitaler
+På denna sida kommer vi att titta på några av väteatomens orbitaler. Vi behöver definiera tre olika kvanttal som beskriver elektronens tillstånd: 
+
+| Kvanttal | Symbol | Tillåtna värden | Beskrivning |
+| :--- | :---: | :--- | :--- |
+| **Huvudkvanttalet** | $n$ | Heltal från $1$ och uppåt ($1, 2, 3, \dots$) | Beskriver energinivån och storleken på orbitalen. Motsvarar de "vanliga elektronskalen" i skalmodellen. |
+| **Bikvanttalet** *(bankvanttalet)* | $l$ | Heltal från $0$ till $n-1$ | Beskriver orbitalens form och har att göra med elektronens banrörelsemängdsmoment. |
+| **Magnetkvanttalet** | $m$ *(eller $m_l$)* | Heltal från $-l$ till $+l$ | Beskriver orienteringen av orbitalen i rymden. |
 
 Dessa tre kvanttal tillsammans bestämmer elektronens tillstånd och därmed vilken orbital den befinner sig i.
 
-Huvudkvanttalet $n$ bestämmer "huvudkskalet" (k-skal, l-skal, m-skal osv kallas de ibland förrvirrande nog, men k-skalet betyder $n=1$, m-skalet betyder $n=2$, osv).\
-Detta är alltså de "vanliga elektronskalen".
+Huvudkvanttalet $n$ bestämmer "huvudkskalet". Dessa skal kallas ibland k-skal, l-skal, m-skal osv, vilket kan vara förvirrande. k-skalet betyder $n=1$, m-skalet betyder $n=2$, osv. Detta är alltså de "vanliga elektronskalen" eller "huvudskalen".
 
-Man kan säga att kvanttalen $\bm{l}$ och $\bm{m}$ är "underskal" till de vanliga elektronskalen, som vi kan kalla "huvudskal".
+Man kan säga att kvanttalen $\bm{l}$ och $\bm{m}$ är "underskal" till "huvudskalen". Det finns allstå flera "skal" inom varje vanligt elektronskal, vilket i princip motsvarar olika tillstånd hos atomen inom samma "huvudskal". Det finns även ett fjärde kvanttal, **spinnkvanttalet**, som beskriver elektronens spinn, men det går vi inte in på just nu.
 
-Det finns allstå flera "skal" inom varje vanligt elektronskal, vilket i princip motsvarar olika tillstånd hos atomen inom samma "huvudskal" (huvudkvanttal).\
-(Det finns även ett fjärde kvanttal, **spinnkvanttalet**, som beskriver elektronens spinn, men det går vi inte in på här.)
+Orbitalerna kallas **s, p, d och f-orbitaler** beroende på deras form, som bestäms av bikvanttalet $l$, där $l=0$ motsvarar s-orbitaler, $l=1$ motsvarar p-orbitaler, $l=2$ motsvarar d-orbitaler och $l=3$ motsvarar f-orbitaler.
 
-Orbitalerna kallas s, p, d och f-orbitaler beroende på deras form, som bestäms av bikvanttalet $l$, där $l=0$ motsvarar s-orbitaler, $l=1$ motsvarar p-orbitaler, $l=2$ motsvarar d-orbitaler och $l=3$ motsvarar f-orbitaler.
-\
-I animeringarna nedan finns exempel på s, p och d-orbitaler, men det finns även f-orbitaler som är ännu mer komplexa i sin form.
- 
-### Några väteorbitaler i 2D
-<HydrogenOrbitals />
+I animeringarna nedan finns en interaktiv visualisering av väteatomens orbitaler som sannolikhetstätheter. Det röda lilla klotet i mitten illustrerar kärnan. Välj orbital med knapparna och rotera dem i 3D med musen. Zooma med hjulet. 
 
-### Några väteorbitaler i 3D
-Nedan är animeringen utvidgad till 3D, där du kan rotera och zooma in på orbitalerna.\
-Det som visas är alltså sannolikhetsfördelningen för var elektronen kan befinna sig i rymden, och inte en bestämd bana som i skalmodellen.
 <HydrogenOrbitals3D />
 
-Det är alltså ren kvantmekanik (kvantfysik) som ligger till grund för all kemi, och som förklarar varför atomer beter sig som de gör.\
-Matematiskt sett är det *Schrödingerekvationen* som beskriver elektronens vågfunktion, och lösningarna till denna ekvation ger oss orbitalerna och deras egenskaper.
+Det är alltså ren kvantmekanik (kvantfysik) som ligger till grund för all kemi, och som förklarar varför atomer beter sig som de gör. Vill man förstå kemi på riktigt måste man studera grunderna i kvantmekanik, vilket kräver en del matematik och fysik. Väteatomen är ett specialfall som kan lösas analytiskt, men för flerelektronatomer krävs numeriska metoder och approximationer.
 
-Vill man förstå kemi på riktigt måste man studera grunderna i kvantmekanik, vilket kräver en del matematik och fysik.\
-Väteatomen är ett specialfall som kan lösas analytiskt, men för flerelektronatomer krävs numeriska metoder och approximationer.
+Man kan dock förstå mycket kemi utan att kunna Schrödingerekvationen, men det är viktigt att veta att den finns där i bakgrunden och styr allt som sker på atomnivå. Speciellt i samband med kemiska bindningar, tex kovalenta bindningar och metallbindningar är det bra att ha bilden av elektronmolnen i huvudet. De grovt förenklade bilderna där två atomer delar elektronpar i en kovalent bindning bör ni i ert huvud ersätta med överlappande elektronmoln. Det gör även att man förstår att det inte (oavsett vad det står i er kemibok) finns någon skarp gräns mellan jonbindning och polär kovalent bindning. Det är en glidande skala. De skarpa gränser som finns för skillnad i elektronegativitet för att definera den ena eller andra bindningstypen finns inte i verkligheten och kemiuppgifter som frågar om en viss bindning är av ena eller andra typen funkar inte för alla fall och bidrar då i värsta fall bara till förvirring. Ha alltid elektronmolnen i huvudet istället när ni visualiserar kemiska bindinignar!
 
-Man definierar inom fysikalisk kemi även molekylorbitaler och sk hybridorbitaler, som är kombinationer av atomorbitaler och som beskriver elektronerna i molekyler.\
-Dessa orbitaler är viktiga för att förstå kemiska bindningar och molekylers struktur och används inom kvantkemi och molekylmodellering.\
-Ett exempel är inom läkemedelsutveckling, där man använder kvantkemiska metoder för genom modellering designa läkemedel som binder till specifika målproteiner i kroppen.
+Man definierar inom fysikalisk kemi även molekylorbitaler och sk hybridorbitaler, som är kombinationer av atomorbitaler och som beskriver elektronerna i molekyler. Dessa orbitaler är viktiga för att förstå kemiska bindningar och molekylers struktur och används inom kvantkemi och molekylmodellering. Ett exempel är inom läkemedelsutveckling, där man använder kvantkemiska metoder för att genom modellering designa läkemedel som binder till specifika proteiner i kroppen.
 
-I botten återfinns vågor, dvs sinus- och cosinusfunktioner, som beskriver elektronens vågfunktion. Det är inte det första man tänker på inom läkemedelsutveckling!
-
-Och ännu konstigare blir det när man för in kvanttal även för atomkärnan. Det blir alltså "vågor på vågor på vågor" som beskriver atomkärnan, elektronen och molekylen.\
-På denna nivå går det inte särskilja mellan fysik och kemi, utan det är samma fysikaliska lagar som styr allt.\
-Kärnspinn och kärnmagnetism är exempel på fenomen som påverkar kemiska reaktioner och molekylers egenskaper, och som kan utnyttjas inom bland annat medicinsk bilddiagnostik (t.ex. magnetresonanstomografi, MRI) som förklaras i fysikavsnittet Medicinsk fysik.
+I botten återfinns vågor, dvs sinus- och cosinusfunktioner. Det är kanske inte det första man tänker på i samband med läkemedelsutveckling.
 
 **Vågor är grunden till i princip allt, så slarva inte med cosinus och sinus!** 😊
+
+#### Kärnan har också kvanttal
+Ännu konstigare blir det när man för in kvanttal även för atomkärnan. Det blir alltså "vågor på vågor på vågor" som beskriver atomkärnan, elektronen och molekylen. På denna nivå går det inte särskilja mellan fysik och kemi, utan det är samma fysikaliska lagar som styr allt. 
+
+Kärnspinn och kärnmagnetism är exempel på fenomen som påverkar kemiska reaktioner och molekylers egenskaper, och som kan utnyttjas inom bland annat medicinsk bilddiagnostik (t.ex. magnetresonanstomografi, MRI) som förklaras i fysikavsnittet Medicinsk fysik och i kemiavsnittet om NMR.
+
+

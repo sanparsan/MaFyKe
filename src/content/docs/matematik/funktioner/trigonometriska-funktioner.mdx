@@ -21,21 +21,18 @@ import ManimVideo from '../../../../components/ManimVideo.astro';
 import SinusLjud from '../../../../components/SinusLjud.astro';
 import SinCosTan from '../../../../components/SinCosTan.astro';
 
-Trigonometriska funktioner är funktioner med sinus ($\sin$), cos ($\cos$) och tangens ($\tan$).\
-I denna genomgång fokuserar vi mest på sinus som exempel.
+Trigonometriska funktioner är funktioner med sinus ($\sin$), cos ($\cos$) och tangens ($\tan$). I denna genomgång fokuserar vi mest på sinus som exempel.
 
 
-Ett exempel på en allmän sinusfunktion är $y=f(x)=A\sin(kx+\phi)+d$\
-där $A$, $k$, $\phi$ och $d$ är konstanter (vanliga tal) som kan ändras så att funktionens 
+Ett exempel på en allmän sinusfunktion är $y=f(x)=A\sin(kx+\phi)+d$, där $A$, $k$, $\phi$ och $d$ är konstanter (vanliga tal) som kan ändras så att funktionens 
 graf får olika utseende.
-
 
 Trigonometriska funktioner används extremt mycket inom teknik och naturvetenskap:
 * Alla typer av vågor som ljud och ljus.
 * All trådlös kommunikation (radio, WiFi, 5G, GPS, Bluetooth...) då detta är ljus. 
 * Svängande fjädrar och annat som oscillerar, tex växelström & högtalarmembran.
 * Andra processer som har periodiskt förlopp (upprepar sig med jämna intervall).
-* Atomorbitaler och vissa bindningar inom kemi.
+* Atomorbitaler och kemisk bindning (och därmed i princip allt).
 * Vid komprimering av datafiler tex ljud (musiken på Spotify), bild (JPEG), video (mp4). 
 * Varje gång du lägger ett filter på en bild du tagit används ett "matematiskt maskineri" baserat på sinus-
 och cosinusfunktioner.
@@ -45,21 +42,14 @@ kan tänka dig!*
 
 ## Animeringar 
 I Manim-animeringen nedan visas hur vi skapar funktionen $y=\sin(x)$ ur enhetscirkeln.
-genom att rulla ut enhetscikeln så att vinkeln, $x$ hamnar på $x$-axeln i grafen till $y=\sin(x)$.\
-$y$-axeln är densamma som i enhetscirkeln eftersom vi läser av $\sin(x)$ på $y$-axeln.
+genom att rulla ut enhetscikeln så att vinkeln, $x$ hamnar på $x$-axeln i grafen till $y=\sin(x)$. $y$-axeln är densamma som i enhetscirkeln eftersom vi läser av $\sin(x)$ på $y$-axeln.
 
 <ManimVideo src="/videos/sinusutrullning.mp4" caption="Enhetscirkeln till sin(x)." />
 
-På samma sätt kan vi göra med $\cos(x)$. Enda skillnaden är att $y$-axeln i grafen blir de värden
-som vi har på $x$-axeln i enhetscirkeln, eftersom det är på $x$-axeln vi läser av $\cos$-värdena.
+På samma sätt kan vi göra med $\cos(x)$. Enda skillnaden är att $y$-axeln i grafen blir de värden som vi har på $x$-axeln i enhetscirkeln, eftersom det är på $x$-axeln vi läser av $\cos$-värdena.
 
 
-I nedanstående animering kan du själv experimentera med detta.
-Här kan du välja på $\sin$, $\cos$ eller $\tan$, samt på grader och radianer.
-Du kan även välja att visa stardardvinklarna (special angles) och du kan välja att gå vilket 
-håll du vill (moturs eller medurs) i enhetscirkeln, samt flera varv för att se hur
-standardvärdena återkommer *periodiskt* och att grafens utseende upprepar sig med jämna mellanrum i $x$-led.
-
+I nedanstående animering kan du själv experimentera med detta. Här kan du välja på $\sin$, $\cos$ eller $\tan$, samt på grader och radianer. Välj om du vill gå moturs eller medurs i enhetscirkeln, samt flera varv för att se hur standardvärdena återkommer *periodiskt* och att grafens utseende upprepar sig med jämna mellanrum i $x$-led.
 
 Dra i röda pricken!
 
@@ -75,99 +65,62 @@ Vilken parameter styr vad?
 
 <Desmos id="ytjdkydlmh" />
 
-Du har nu sett hur parametrarna $A$, $k$, $\phi$ och $d$ avgör funktionen egenskaper (grafens utseende).\
-Varje sin-funktion har en *period*, som är intervallet i $x$-led med vilken funktionen upprepar sitt utseende.\
-*Trigonometriska funktioner är periodiska!* Det är därför de beskriver vågor och oscillerande förlopp så bra.
-* $A$ brukar kallas *amplitud* och styr vertikala avståndet mellan funktionens toppar och dalar.
-Det verkar väl rimligt?\
-$A$ är ju bara en faktor du multiplicerar funktionen med. Vi definierar $A$ som:
+Du har nu sett hur parametrarna $A$, $k$, $\phi$ och $d$ avgör funktionen egenskaper (grafens utseende). Varje sin-funktion har en *period*, som är intervallet i $x$-led med vilken funktionen upprepar sitt utseende. *Trigonometriska funktioner är periodiska!* Det är därför de beskriver vågor och oscillerande förlopp så bra.
+* $A$ brukar kallas *amplitud* och styr vertikala avståndet mellan funktionens toppar och dalar. Det verkar väl rimligt? $A$ är ju bara en faktor du multiplicerar funktionen med. Om funktionens maxvärde (vågtopp) är $y_{max}$ och  minvärde (vågdal) är $y{min}$, så definierar $A$ som:
 
-
-$\qquad A=\dfrac{(\text{avståndet mellan topp och dal})}{2}$
+$\qquad A=\dfrac{y_{\text{max}} - y_{\text{min}}}{2}$
 
 * $d$ är bara något vi adderar som flyttar hela funktionen upp eller ner. En ensam konstant term funkar ju så i vilken funktion som helst.
-* $k$ styr horistonella avståndet mellan topparna och därmed funktionens period.\
-Enklaste sin-funktionen $f(x)=\sin(x)$, där $k=1$ har perionden $2\pi$. Ett högre värde på $k$
-gör hörisontella avståndet mellan topparna mindre och minskar därmed perioden. Följande samband gäller:
-
+* $k$ styr horistonella avståndet mellan topparna och därmed funktionens period. Enklaste sin-funktionen $f(x)=\sin(x)$, där $k=1$ har perionden $2\pi$. Ett högre värde på $k$ gör hörisontella avståndet mellan topparna mindre och minskar därmed perioden. Följande samband gäller:
 
 $\qquad\text{Perioden}=\dfrac{2\pi}{k}$.
-* $\phi$ är den sk fasvinkeln eller fasförskjutningen. Den förskjuter hela kurvan i $x$-led.\
-Mer om denna vinkel nedan.
+* $\phi$ är den sk fasvinkeln eller fasförskjutningen. Den förskjuter hela kurvan i $x$-led. Mer om denna vinkel nedan.
 ### Fasvinkeln
-Fasvinkeln $\phi$ förskjuter alltså en sin- eller cos- kurva i $x$-led. Detta illustreras bäst genom
-att jämföra två kurvor.\
-Om $f(x)=\sin(x)$ och $g(x)=\sin\left(x+\dfrac{\pi}{3}\right)$ så är $g(x)$ fasförskjuten
-$\dfrac{\pi}{3}$ åt **vänster** relativt $f(x)$.\
-I detta fall kan man läsa av förskutningen direkt på $x$-axeln eftersom båda funktionerna är symmetriska kring $x$-axeln. \
-OBS: om $\phi=-\dfrac{\pi}{3}$ blir förskjutningen åt **höger**.
+Fasvinkeln $\phi$ förskjuter alltså en sin- eller cos- kurva i $x$-led. Detta illustreras bäst genom att jämföra två kurvor:
+$$
+f(x)=\sin(x) \text{och} g(x)=\sin\left(x+\dfrac{\pi}{3}\right) 
+$$
+Här är $g(x)$ fasförskjuten $\dfrac{\pi}{3}$ åt **vänster** relativt $f(x)$. I detta fall kan man läsa av förskutningen direkt på $x$-axeln eftersom båda funktionerna är symmetriska kring $x$-axeln.
 
+OBS: Om $\,\phi=-\dfrac{\pi}{3}$ blir förskjutningen åt **höger**.
 
-Lägger vi till en konstant term till funktionerna tex $f(x)=\sin(x)+1$ och $g(x)=\sin\left(x+\dfrac{\pi}{3}\right)+1$ blir symmetrilinjen
-inte $x$-axeln ($y=0$) utan istället linjen $y=1$. Då kan fasförskjutningen läsas av direkt på
-symmetrilinjen $y=1$.
+Lägger vi till en konstant term till funktionerna tex $f(x)=\sin(x)+1$ och $g(x)=\sin\left(x+\dfrac{\pi}{3}\right)+1$ blir symmetrilinjen inte $x$-axeln ($y=0$) utan istället linjen $y=1$. Då kan fasförskjutningen läsas av direkt på symmetrilinjen $y=1$.
 
-Har vi en konstant framför $x$, tex $f(x)=\sin(2x)$ och $g(x)=\sin\left(2x+\dfrac{\pi}{3}\right)$ 
-kommer fasförskjutningen halveras. Förskjutningen syns då enklast genom att skriva om 
-$g(x)=\sin\left(2x+\dfrac{\pi}{3}\right)=\sin\left(2\left(x+\dfrac{\pi}{6}\right)\right)$.
+Har vi en konstant framför $x$, tex $f(x)=\sin(2x)$ och $g(x)=\sin\left(2x+\dfrac{\pi}{3}\right)$ kommer fasförskjutningen halveras. Förskjutningen syns då enklast genom att skriva om $g(x)=\sin\left(2x+\dfrac{\pi}{3}\right)=\sin\left(2\left(x+\dfrac{\pi}{6}\right)\right)$.
 
-Animeringen nedan visar dessa exempel och illustrerar hur vi kan få fram en sin-funktions
-uttryck ur dess graf. Notera hur funktionsuttrycken ändras med graferna och $\phi$.
+Animeringen nedan visar dessa exempel och illustrerar hur vi kan få fram en sin-funktions uttryck ur dess graf. Notera hur funktionsuttrycken ändras med graferna och $\phi$.
  <ManimVideo src="/videos/phaseshift.mp4" caption="Fasförskjutning." />
 
 
 ## Tillämpningsexempel ljudvågor
 
-I $y=f(x)=A\sin(kx+\varphi)+d$ bestäms funktionens egenskaper av konstanterna $A$, $k$, $\varphi$ 
-och $d$..\
-Vad som händer när man varierar dessa konstanter har du testat i Desmos-animeringen ovan.\
-Nu ska vi kika på ett verkligt exempel för att förstå vad dessa konstanter kan styra.\
-Vi släpper $\varphi$ och $d$ så länge och fokuserar på:
+I $y=f(x)=A\sin(kx+\varphi)+d\,$ bestäms funktionens egenskaper av konstanterna $A$, $k$, $\phi$ 
+och $d$. Vad som händer när man varierar dessa konstanter har du testat i Desmos-animeringen ovan. Nu ska vi kika på ett verkligt exempel för att förstå vad dessa konstanter kan styra. Vi släpper $\phi$ och $d$ så länge och fokuserar på:
 
 $$
 y=f(x)=A\sin(kx)
 $$
-Obeservera att produkten $kx$ är en vinkel i radianer. Variabeln $x$ behöver inte vara en vinkel.\
-I Desmos ovan såg du att $k$ ändrade avståndet mellan vågtopparna. \
-När man har tiden $t$ som variabel istället för $x$ så byter man normalt $k$ mot $\omega$,\
-där $\omega$ är den sk vinkelfrekvensen eller vinkelhastigheten i enheten rad/s (radianer per sekund).
-Vi får då  funktionen:
+Obeservera att produkten $kx$ är en vinkel i radianer. Variabeln $x$ behöver inte vara en vinkel. I Desmos ovan såg du att $k$ ändrade avståndet mellan vågtopparna. När man har tiden $t$ som variabel istället för $x$ så byter man normalt $k$ mot $\omega$, där $\omega$ är den sk vinkelfrekvensen eller vinkelhastigheten i enheten rad/s (radianer per sekund). Vi får då  funktionen:
 $$
 y=f(t)=A\sin(\omega t)
 $$
-Hur lång tid det är mellan vågtopparna är den sk periodtiden, $T$ och den tiden är direkt kopplad
-till tonens frekvens, $f$.\
-Om $\omega=1$ har vi $f(t)=A\sin(t)$ som ju har perioden $2\pi$, dvs $T=2\pi$ sekunder.\
-Sätter vi $\omega=2$ får vi $f(t)=A\sin(2t)$ som har perioden $\pi$, dvs $T=\pi$ s.\
-Detta kan du se i Desmos-animeringen ovan.\
-Alltså är $\omega=\dfrac{2\pi}{T}$. Frekvensen, $f$ definieras som $f=\dfrac{1}{T}$\
-$f$ har alltså enheten $\dfrac{1}{\text{s}}=$ Hz (Hertz).
-Vi får att $\omega=2\pi f$ och vår funktion kan skrivas:
+Hur lång tid det är mellan vågtopparna kallas periodtiden, $T$ och den tiden är direkt kopplad till tonens frekvens, $f$.
+
+Om $\omega=1$ har vi $f(t)=A\sin(t)$ som ju har perioden $2\pi$, dvs $T=2\pi$ sekunder.
+
+Sätter vi $\omega=2$ får vi $f(t)=A\sin(2t)$ som har perioden $\pi$, dvs $T=\pi$ s. Detta kan du se i Desmos-animeringen ovan.
+
+Alltså är $\omega=\dfrac{2\pi}{T}$. Frekvensen, $f$ definieras som $f=\dfrac{1}{T}$. $f$ har alltså enheten $\dfrac{1}{\text{s}}=$ Hz (Hertz). Vi får att $\omega=2\pi f$ och vår funktion kan skrivas:
 $$
 y=f(t)=A\sin(2\pi ft)
 $$ 
 
-En ren ton kan ses som en ren sinusfunktion med $t$ som variabel!\
-I animeringen nedan kan du ändra $A$ och $f$ och se vad som händer med tonens graf.\
-Slå på ljudet på din enhet!
-Amplituden, $A$ motsvarar tonens volym och $f$ styr tonläget (pitchen).\
-Ju högre frekvens desto "pipigare" pitch. Frekvensen, $f=440$ Hz är tonen A (ettstrukna A, A4). 
+En ren ton kan ses som en ren sinusfunktion med $t$ som variabel! I animeringen nedan kan du ändra $A$ och $f$ och se vad som händer med tonens graf. Slå på ljudet på din enhet!
+Amplituden, $A$ motsvarar tonens volym och $f$ styr tonläget (pitchen). Ju högre frekvens desto "pipigare" pitch. Frekvensen, $f=440$ Hz är tonen A (ettstrukna A, A4). 
 
 <SinusLjud />
 
 ### Länkar till fler animationer att leka med
 
-* I [Sound Wave Visualizer](https://physandbox.com/waves/sound-visualizer) från 
-[PhysSandbox](https://physandbox.com/) kan du själv använda mikrofonen och tex vissla så ser du
-hur ljudsignalen ser ut och du ser också spektrumet, dvs vilka frekvenser som finns i signalen
-och hur mycket av varje frekvens (ett sk frekvensspektrum).\
-Sätt på en bra låt och spela in i mikrofonen så ser du hur frekvenserna varierar.\
-Detta är i princip en equalizer. Till vänster ser du basfrekvenserna och till höger diskanten.\
-I en riktig equalizer kan du ställa in hur mycket bas, diskant och mellanregister du vill ha.\
-Då filtrerar elektroniken signalen och släpper igenom mer eller mindre bas.\
-Detta görs med sinus och cosinusfunktioner!
-* I [funktionsgenerator online](https://funktionsgenerator.online/sv) kan du inte spela in ljud, 
-men du kan svepa frekvenser och höra toner. \
-Kolla hur höga frekvenser du kan höra! Högra grafen visar frekvensen i kHz. \
-Du kan också välja att spela olika rena toner. 
-Testa en och spela in den i Sound Wave Visualizer ovan!
+* I [Sound Wave Visualizer](https://physandbox.com/waves/sound-visualizer) från [PhysSandbox](https://physandbox.com/) kan du själv använda mikrofonen och tex vissla så ser du hur ljudsignalen ser ut och du ser också spektrumet, dvs vilka frekvenser som finns i signalen och hur mycket av varje frekvens (ett sk frekvensspektrum). Sätt på en bra låt och spela in i mikrofonen så ser du hur frekvenserna varierar. Detta är i princip en equalizer. Till vänster ser du basfrekvenserna och till höger diskanten. I en riktig equalizer kan du ställa in hur mycket bas, diskant och mellanregister du vill ha. Då filtrerar elektroniken signalen och släpper igenom mer eller mindre bas. Detta görs med sinus och cosinusfunktioner!
+* I [funktionsgenerator online](https://funktionsgenerator.online/sv) kan du inte spela in ljud, men du kan svepa frekvenser och höra toner. Kolla hur höga frekvenser du kan höra! Högra grafen visar frekvensen i kHz. Du kan också välja att spela olika rena toner. Testa en och spela in den i Sound Wave Visualizer ovan!

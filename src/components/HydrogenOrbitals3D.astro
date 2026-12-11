@@ -12,6 +12,10 @@ import "katex/dist/katex.min.css";
       <button id="btn-3d-3dz2" data-orb="3dz2"></button>
       <button id="btn-3d-3dxz" data-orb="3dxz"></button>
       <button id="btn-3d-3dx2y2" data-orb="3dx2y2"></button>
+      <button id="btn-3d-4fz3" data-orb="4fz3"></button>
+      <button id="btn-3d-4fxz2" data-orb="4fxz2"></button>
+      <button id="btn-3d-4fxyz" data-orb="4fxyz"></button>
+      <button id="btn-3d-4fx3y2" data-orb="4fx3y2"></button>
     </div>
     <button id="resample-btn-3d" class="secondary">Slumpa ny mätning</button>
   </div>
@@ -36,6 +40,10 @@ import "katex/dist/katex.min.css";
   document.getElementById("btn-3d-3dz2")!.innerHTML = tex("3d_{z^2}\\,(n=3,\\,l=2,\\,m=0)");
   document.getElementById("btn-3d-3dxz")!.innerHTML = tex("3d_{xz}\\,(n=3,\\,l=2,\\,m=\\pm 1)");
   document.getElementById("btn-3d-3dx2y2")!.innerHTML = tex("3d_{x^2-y^2}\\,(n=3,\\,l=2,\\,m=\\pm 2)");
+  document.getElementById("btn-3d-4fz3")!.innerHTML = tex("4f_{z^3}\\,(n=4,\\,l=3,\\,m=0)");
+  document.getElementById("btn-3d-4fxz2")!.innerHTML = tex("4f_{xz^2}\\,(n=4,\\,l=3,\\,m=\\pm 1)");
+  document.getElementById("btn-3d-4fxyz")!.innerHTML = tex("4f_{xyz}\\,(n=4,\\,l=3,\\,m=\\pm 2)");
+  document.getElementById("btn-3d-4fx3y2")!.innerHTML = tex("4f_{x(x^2-3y^2)}\\,(n=4,\\,l=3,\\,m=\\pm 3)");
 
   const stage = document.getElementById("orbital-3d-stage")!;
   const descEl = document.getElementById("orbital-desc-3d")!;
@@ -104,8 +112,7 @@ import "katex/dist/katex.min.css";
       maxP: 28,
       desc: `${tex("3d_{xz}")}-orbitalen (${tex("m = \\pm 1")}) har fyra lober i ${tex("xz")}-planet med nodplan i både ${tex("xy")}- och ${tex("yz")}-planen.`,
       eval: (x, _y, z, r) => {
-        // r^2 * sin(theta) * cos(theta) * cos(phi) = x * z
-        const psi = (x * z) * Math.exp(-r / 3);
+        const psi = x * z * Math.exp(-r / 3);
         return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
       },
     },
@@ -114,8 +121,45 @@ import "katex/dist/katex.min.css";
       maxP: 28,
       desc: `${tex("3d_{x^2-y^2}")}-orbitalen (${tex("m = \\pm 2")}) har fyra lober längs ${tex("x")}- och ${tex("y")}-axlarna i ${tex("xy")}-planet.`,
       eval: (x, y, _z, r) => {
-        // r^2 * sin^2(theta) * cos(2*phi) = x^2 - y^2
         const psi = (x * x - y * y) * Math.exp(-r / 3);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "4fz3": {
+      range: 34,
+      maxP: 225000,
+      desc: `${tex("4f_{z^3}")}-orbitalen (${tex("m = 0")}) har två lober längs ${tex("z")}-axeln och två ringar runt midjan, åtskilda av tre nodplan/nodkoner.`,
+      eval: (x, y, z, r) => {
+        const r2 = x * x + y * y + z * z;
+        const psi = z * (5 * z * z - 3 * r2) * Math.exp(-r / 4);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "4fxz2": {
+      range: 34,
+      maxP: 58000,
+      desc: `${tex("4f_{xz^2}")}-orbitalen (${tex("m = \\pm 1")}) har sex lober i ${tex("xz")}-planet med nodplan i ${tex("yz")}-planet samt två nodkoner.`,
+      eval: (x, y, z, r) => {
+        const r2 = x * x + y * y + z * z;
+        const psi = x * (5 * z * z - r2) * Math.exp(-r / 4);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "4fxyz": {
+      range: 34,
+      maxP: 7500,
+      desc: `${tex("4f_{xyz}")}-orbitalen (${tex("m = \\pm 2")}) har åtta lober – en i varje oktant – med koordinatplanen ${tex("xy")}, ${tex("xz")} och ${tex("yz")} som nodplan.`,
+      eval: (x, y, z, r) => {
+        const psi = x * y * z * Math.exp(-r / 4);
+        return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
+      },
+    },
+    "4fx3y2": {
+      range: 34,
+      maxP: 56000,
+      desc: `${tex("4f_{x(x^2-3y^2)}")}-orbitalen (${tex("m = \\pm 3")}) har sex lober i ${tex("xy")}-planet med tre vertikala nodplan genom ${tex("z")}-axeln.`,
+      eval: (x, y, _z, r) => {
+        const psi = x * (x * x - 3 * y * y) * Math.exp(-r / 4);
         return { prob: psi * psi, sign: psi >= 0 ? 1 : -1 };
       },
     },
@@ -183,7 +227,7 @@ import "katex/dist/katex.min.css";
     let accepted = 0;
     let safety = 0;
 
-    while (accepted < numPoints && safety < 2000000) {
+    while (accepted < numPoints && safety < 2500000) {
       safety++;
       const x = (Math.random() * 2 - 1) * R;
       const y = (Math.random() * 2 - 1) * R;
