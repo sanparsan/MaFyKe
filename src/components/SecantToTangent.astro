@@ -48,7 +48,7 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
     <g class="drag-q" style="cursor: grab;">
       <circle class="pt-1-halo" r="15" fill="#fbbf24" opacity="0.18" />
       <circle class="pt-1-hit" r="22" fill="transparent" />
-      <circle class="pt-1" r="6" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5" />
+      <circle class="pt-1" r="6" fill="#fbbf24" stroke="var(--sl-color-bg-sidebar, #181a1f)" stroke-width="1.5" />
       <text class="label-p1 tex-svg" fill="#fbbf24" font-size="11.5" text-anchor="end">(2 + Δt, s(2 + Δt))</text>
     </g>
   </svg>
@@ -130,6 +130,9 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
   const axisY = toY(0);
   const axisX = toX(0);
 
+  // Neutral grå rutnätsfärg som matchar sidomeny/kanten
+  const gridStroke = "var(--sl-color-hairline, #383c45)";
+
   // Axlar med utrymme upp till pilspetsen
   svg.querySelector(".x-axis").setAttribute("x1", axisX);
   svg.querySelector(".x-axis").setAttribute("y1", axisY);
@@ -146,7 +149,7 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
     const x = toX(t);
     gridG.appendChild(el("line", {
       x1: x, y1: pad.top, x2: x, y2: pad.top + H,
-      stroke: "#334155", "stroke-width": "1", opacity: "0.45"
+      stroke: gridStroke, "stroke-width": "1", opacity: "0.45"
     }));
     ticksG.appendChild(el("line", {
       x1: x, y1: axisY - 4, x2: x, y2: axisY + 4,
@@ -164,7 +167,7 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
     const y = toY(yVal);
     gridG.appendChild(el("line", {
       x1: pad.left, y1: y, x2: pad.left + W, y2: y,
-      stroke: "#334155", "stroke-width": "1", opacity: yVal % 4 === 0 ? "0.45" : "0.25"
+      stroke: gridStroke, "stroke-width": "1", opacity: yVal % 4 === 0 ? "0.45" : "0.25"
     }));
     ticksG.appendChild(el("line", {
       x1: axisX - 4, y1: y, x2: axisX + 4, y2: y,
@@ -326,10 +329,10 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
   .st-widget {
     margin: 1.5rem 0;
     padding: 1rem;
-    border: 1px solid #334155;
+    border: 1px solid var(--sl-color-hairline-shade, #2b2f38);
     border-radius: 0.75rem;
-    background: #0f172a;
-    color: #f8fafc;
+    background: var(--sl-color-bg-sidebar, #181a1f);
+    color: var(--sl-color-text, #f8fafc);
     user-select: none;
   }
 
@@ -359,8 +362,8 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
   .card {
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
-    border: 1px solid #334155;
-    background: rgba(30, 41, 59, 0.45);
+    border: 1px solid var(--sl-color-hairline-shade, #2b2f38);
+    background: color-mix(in srgb, var(--sl-color-bg, #111317) 75%, var(--sl-color-bg-sidebar, #181a1f) 25%);
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
@@ -372,7 +375,7 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
   .card-header {
     font-size: 0.95rem;
     font-weight: 600;
-    color: #f8fafc;
+    color: var(--sl-color-text, #f8fafc);
   }
 
   .math-row {
@@ -382,7 +385,7 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
     gap: 0.45rem;
     font-family: "KaTeX_Main", "Cambria Math", "Times New Roman", Georgia, serif;
     font-size: 1.05rem;
-    color: #e2e8f0;
+    color: var(--sl-color-gray-1, #e2e8f0);
   }
 
   .math-var {
@@ -399,7 +402,7 @@ const uid = `secant-${Math.random().toString(36).slice(2, 9)}`;
   }
 
   .frac .num {
-    border-bottom: 1.5px solid #cbd5e1;
+    border-bottom: 1.5px solid var(--sl-color-gray-3, #cbd5e1);
     padding: 0 0.25rem 0.15rem;
     text-align: center;
   }

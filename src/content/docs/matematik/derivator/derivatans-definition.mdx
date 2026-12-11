@@ -13,5 +13,66 @@ import GeoGebra from '../../../../components/GeoGebra.astro';
 import Desmos from '../../../../components/Desmos.astro';
 import PhET from '../../../../components/PhET.astro';
 import ManimVideo from '../../../../components/ManimVideo.astro';
+import DerivativeDefinition from '../../../../components/DerivativeDefinition.astro';
 
-Sidan är under uppbyggnad...
+## Derivatan i en punkt = tangentens lutning
+Derivatan i en punkt på en kurva vet vi nu är lutningen på tangenten i den punkten. Men hur kan vi räkna ut den lutningen? Vi har sett att medelhastigheten mellan två tidpunkter i ett läge-tid diagram motsvarar lutningen på en sekant mellan de två punkterna. Vi har också sett att momentanhastigheten i en punkt motsvarar lutningen på tangenten i den punkten. Vi vill nu ha ett sätt att beräkna lutningen på tangenten i en punkt för vilken funktion $f(x)$ som helst. Det problemet vi står inför är att vi måsta ha två punkter på en linje för att bestämma dess lutning. Vi utgår fårn en sekant genom två punkter och låter sedan avståndet mellan punkterna minska på samma sätt som vi sett tidigare. Den matematiska formalism vi måste för in är **gränsvärdesbegreppet**. Vi kommer att definiera derivatan i en punkt som gränsvärdet av sekantens lutning när avståndet mellan punkterna går mot 0. 
+
+Om vi har en funktion $f(x)$ och de två punkterna $(a, f(a))$ och $(a+h, f(a+h))$ på kurvan, så är sekantens lutning mellan dessa två punkter:
+$$
+k_{\text{sekant}} =\frac{\Delta y}{\Delta x} = \frac{f(a+h) - f(a)}{(a+h)-a} = \frac{f(a+h) - f(a)}{h}
+$$
+Detta följer direkt av hur man bestämmer lutningen på en rät linje, vilket kan vid det här laget. Vi vill nu låta avståndet mellan punkterna gå mot 0, vilket innebär att vi låter $h$ gå mot 0. Lutningen på tangenten i punkten $a$ definieras då som *gränsvärdet av sekantens lutning när $h$ går mot 0*. Detta är abstraktionen här. Det vi vill göra är i princip att dividera med 0, vilket man ju inte kan göra i matematiken. Men vi kan närma oss det genom att låta $h$ gå mot 0. Vi definierar därför derivatan i punkten där $x=a$ som gränsvärdet av sekantens lutning när $h$ går mot 0: 
+
+$$
+f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}
+$$
+Beteckningen $f'(a)$ läses "f prim av a" och kallas för derivatan av $f$ i punkten $a$. Vi kan också skriva derivatan som en funktion av $x$:
+$$
+f'(x) = \frac{df}{dx}
+$$
+Det är bara olika notationer för att beskriva derivatan.
+
+Dra i gula punken i animeringen nedan och övertyga sig om att du förstår hur sekantens lutning närmar sig tangentens lutning när $h$ går mot 0.
+<DerivativeDefinition />
+
+För en godtycklig punkt $x$ skriver vi derivatans definition som:
+$$
+f'(x) = \frac{df}{dx}=\lim_{h \to 0} \frac{f(x+h) - f(x)}{h}
+$$
+ Vi kan nu bestämma inte bara derivatan i en specifik punkt utan tillämpa denna definition på någon funktion och få fram derivatan till den funktionen som en egen funktion. Då kan vi sen välja att beräkna derivatan (tangentens lutning) i vilken punkt som helst på kurvan. Vi kan alltså bestämma derivatan som en funktion av $x$ och sedan välja ett värde på $x$ för att få fram derivatan i just den punkten. Då måste vi kunna beräkna ett gränsvärde. Vi illustrerar detta med ett exempel:
+
+ Låt $f(x) = x^2$. Vi ska nu använda denna funktion i derivatans definition för att bestämma derivatan av $f(x)$, dvs $f'(x)$.
+
+ $$
+ f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h} 
+ $$
+Använder vi nu att $f(x) = x^2$ får vi:
+ $$
+ \lim_{h \to 0} \frac{(x+h)^2 - x^2}{h} 
+ $$
+Utvecklar vi detta med kvadreringsregeln $(x+h)^2 = x^2 + 2xh + h^2$ och förenklarfår vi:
+ $$
+\lim_{h \to 0} \frac{x^2 + 2xh + h^2 - x^2}{h} = \lim_{h \to 0} \frac{2xh + h^2}{h} 
+ $$
+ Vi kan nu bryta ut $h$ i täljaren:
+ $$
+ \lim_{h \to 0} \frac{h(2x + h)}{h} 
+ $$
+ Vi kan nu förkorta bort $h$ i täljaren och nämnaren:
+ $$
+ \lim_{h \to 0} (2x + h)
+ $$
+ Efter denna omskrivning kan vi nu göra vår gränsövergång och låta $h$ gå mot 0. Det finns nu inget som hindrar oss från att sätta in $h=0$ i uttrycket, vilket ger:
+ $$
+ \lim_{h \to 0} (2x + h) = 2x
+ $$
+ Vi har alltså bestämt derivatan av funktionen $f(x) = x^2$ som en funktion av $x$:
+ $$
+ f'(x) = 2x
+ $$
+ Nu kan vi välja att sätta in valfritt värde på $x$ för att bestämma derivatan i just den punkten. Det vi då får är lutningen på tangenten i den punkten, som alltså är ett mått på hur snabbt funktionen $f(x)$ förändras i den punkten. Vi kan t.ex. välja $x=3$ och får då:
+ $$
+ f'(3) = 2 \cdot 3 = 6
+ $$
+ Detta kan man göra för vilken funktion $f(x)$ som helst. Det enda som skiljer är att de gränsvärden som uppkommer kan bli lite svårare att beräkna. De kräver ibland mer teori om just gränsvärden. För våra elementära funktioner kan man ta fram **deriveringsregler** som man använder och slipper då att beräkna gränsvärdena varje gång. Vi kommer att gå igenom dessa regler i nästa avsnitt.
